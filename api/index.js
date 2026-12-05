@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     return '';
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman)
+  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman + Footer)
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -289,7 +289,7 @@ export default async function handler(req, res) {
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
   <canvas id="dust-dissipation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-  <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-28">
+  <div id="top" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-20">
 
     <!-- 1. STICKY HEADER -->
     <header class="sticky top-4 z-40 flex items-center justify-between px-6 py-3 mb-14 rounded-full mirror-card !bg-black/85 backdrop-blur-xl">
@@ -485,7 +485,7 @@ export default async function handler(req, res) {
     </section>
 
     <!-- 8. CONTACT & RÉSEAUX SOCIAUX -->
-    <section id="contact" class="mirror-card p-8 max-w-2xl mx-auto">
+    <section id="contact" class="mirror-card p-8 max-w-2xl mx-auto mb-20">
       <div class="relative z-10">
         <h2 class="font-display text-2xl font-bold mb-2">Démarrer un projet</h2>
         <p class="text-sm text-zinc-400 mb-4">
@@ -508,6 +508,34 @@ export default async function handler(req, res) {
         </form>
       </div>
     </section>
+
+    <!-- 9. FOOTER -->
+    <footer class="mirror-card px-6 sm:px-8 py-6">
+      <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-1">
+          <div class="flex items-center gap-3">
+            <span class="font-display font-bold text-base mirror-chrome-text">${esc(fullName)}</span>
+            ${locationLabel ? `<span class="text-xs font-mono-tech text-zinc-400">• ${esc(locationLabel)}</span>` : ''}
+          </div>
+          ${headline ? `<p class="text-xs text-zinc-400 italic">${esc(headline)}</p>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
+          <a href="#services" class="hover:text-white">Services</a>
+          <a href="#projets" class="hover:text-white">Projets</a>
+          <a href="#competences" class="hover:text-white">Compétences</a>
+          <a href="#parcours" class="hover:text-white">Parcours</a>
+          <a href="#blog" class="hover:text-white">Blog</a>
+          ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
+            <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
+          `).join('')}
+          <a href="#top" class="mercury-pill-btn px-3.5 py-1.5 text-xs">↑ Haut</a>
+        </div>
+      </div>
+      <div class="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono-tech text-zinc-500">
+        <span>© ${new Date().getFullYear()} ${esc(fullName)}</span>
+        <span>${email ? esc(email) : 'Ivoire.pro'}</span>
+      </div>
+    </footer>
   </div>
 
   <!-- WIDGET WHATSAPP FLOTTANT -->
