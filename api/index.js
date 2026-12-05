@@ -363,12 +363,12 @@ export default async function handler(req, res) {
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
         <div>
           <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text font-mono-tech">
-            Arbre de Croissance Tech • Flux Binaires 0 &amp; 1
+            Le monde binaire
           </p>
           <h2 class="font-display text-2xl sm:text-4xl font-bold">Projets &amp; Réalisations</h2>
         </div>
         <p class="text-xs sm:text-sm text-zinc-400">
-          Clique sur une carte pour développer les détails ; clique sur ← Réduire pour refermer avec poussière argentée.
+          Clique sur une carte pour développer les détails ; clique sur ← Réduire pour refermer .
         </p>
       </div>
       ${projects.length ? `
