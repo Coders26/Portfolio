@@ -65,7 +65,6 @@ export default async function handler(req, res) {
   const whatsappLink = contact.whatsapp_link || '';
   const email = contact.email || '';
   const phone = contact.phone || '';
-  const pageUrl = contact.page_url || 'https://teya-ama.ivoire.pro';
 
   const esc = (v) => String(v ?? '')
     .replace(/&/g, '&amp;')
@@ -84,7 +83,7 @@ export default async function handler(req, res) {
     return '';
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet (300+ mots garantis côté serveur)
+  // 2. Génération du HTML Obsidian Mirror complet avec Times New Roman + Arbre binaire (0 & 1)
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -108,25 +107,41 @@ export default async function handler(req, res) {
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --sweep-pos: 45%;
+      --light-angle: 125deg;
+      --bg-obsidian: #020203;
+    }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #020203;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      background-color: var(--bg-obsidian);
       color: #FFFFFF;
+      overflow-x: hidden;
       background-image:
         radial-gradient(ellipse 85% 45% at 50% -6%, rgba(255, 255, 255, 0.08) 0%, transparent 72%),
         radial-gradient(circle at 84% 20%, rgba(226, 232, 240, 0.07) 0%, transparent 48%);
     }
     .font-display {
-      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-family: "Times New Roman", Times, Georgia, serif;
       letter-spacing: -0.015em;
     }
     .font-mono-tech {
       font-family: 'JetBrains Mono', monospace;
     }
     .mirror-chrome-text {
-      background: linear-gradient(125deg, #FFFFFF 0%, #E2E8F0 30%, #94A3B8 55%, #FFFFFF 80%);
+      background: linear-gradient(
+        var(--light-angle),
+        #FFFFFF 0%,
+        #E2E8F0 24%,
+        #94A3B8 46%,
+        #FFFFFF 52%,
+        #E2E8F0 75%,
+        #94A3B8 100%
+      );
+      background-size: 220% 220%;
+      background-position: var(--sweep-pos) 50%;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -157,10 +172,14 @@ export default async function handler(req, res) {
       -webkit-mask-image: radial-gradient(ellipse 70% 68% at 50% 45%, #000 50%, transparent 96%);
       mask-image: radial-gradient(ellipse 70% 68% at 50% 45%, #000 50%, transparent 96%);
     }
+    .card-expanded-full {
+      grid-column: 1 / -1 !important;
+      z-index: 25;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
-  <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-28">
+  <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-28">
 
     <!-- 1. STICKY HEADER -->
     <header class="sticky top-4 z-40 flex items-center justify-between px-6 py-3 mb-14 rounded-full mirror-card backdrop-blur-xl bg-black/85">
@@ -227,32 +246,48 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucun service publié pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 4. GRILLE DE PROJETS / PORTFOLIO -->
-    <section id="projets" class="mb-24">
-      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Projets &amp; Réalisations</h2>
+    <!-- 4. GRILLE DE PROJETS / PORTFOLIO + ARBRE BINAIRE (0 & 1) -->
+    <section id="projets" class="relative mb-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text font-mono-tech">
+            Arbre de Croissance Tech • Flux Binaires 0 &amp; 1
+          </p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold">Projets &amp; Réalisations</h2>
+        </div>
+      </div>
       ${projects.length ? `
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        ${projects.map((p, i) => {
-          const cover = p.cover_url || p.image_url || '';
-          const techs = Array.isArray(p.technologies) ? p.technologies.join(' • ') : (p.technologies || '');
-          const link = p.url || p.live_url || '';
-          return `
-          <article class="mirror-card p-6 sm:p-7 flex flex-col justify-between hover:scale-[1.02]">
-            <div>
-              <div class="flex justify-between items-center mb-3">
-                <span class="text-xs font-mono-tech px-3 py-1 rounded-full bg-white/10">0${i + 1}</span>
-                ${techs ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(techs)}</span>` : ''}
+      <div id="binary-tree-wrapper" class="relative pt-4 pb-24">
+        <canvas id="binary-tree-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <div id="projects-grid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-24 gap-y-12 items-start">
+          ${projects.map((p, i) => {
+            const cover = p.cover_url || p.image_url || '';
+            const techs = Array.isArray(p.technologies) ? p.technologies.join(' • ') : (p.technologies || '');
+            const link = p.url || p.live_url || '';
+            const side = i % 2 === 0 ? 'left' : 'right';
+            const offsetClass = i % 2 === 1 ? 'md:mt-14' : '';
+            return `
+            <article id="project-card-${i}" data-leaf-side="${side}" onclick="expandProjectCard(${i})" class="project-leaf-card mirror-card p-6 sm:p-7 flex flex-col justify-between cursor-pointer ${offsetClass}">
+              <div>
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-xs font-mono-tech px-3 py-1 rounded-full bg-white/10">0${i + 1}</span>
+                  ${techs ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(techs)}</span>` : ''}
+                </div>
+                ${cover ? `<img src="${esc(cover)}" alt="${esc(p.title || p.name || '')}" class="w-full h-44 object-cover rounded-xl mb-4 border border-white/10">` : ''}
+                <h3 class="font-display text-xl font-bold mb-2">${esc(p.title || p.name || '')}</h3>
+                <p class="text-sm text-zinc-300 leading-relaxed">${esc(p.description || '')}</p>
               </div>
-              ${cover ? `<img src="${esc(cover)}" alt="${esc(p.title || p.name || '')}" class="w-full h-44 object-cover rounded-xl mb-4 border border-white/10">` : ''}
-              <h3 class="font-display text-xl font-bold mb-2">${esc(p.title || p.name || '')}</h3>
-              <p class="text-sm text-zinc-300 leading-relaxed">${esc(p.description || '')}</p>
-            </div>
-            ${link ? `
-            <div class="pt-4 mt-5 border-t border-white/10 flex justify-end">
-              <a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir →</a>
-            </div>` : ''}
-          </article>`;
-        }).join('')}
+              <div class="project-expanded-content hidden mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-3" onclick="event.stopPropagation()">
+                ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir le projet →</a>` : '<span></span>'}
+                <button type="button" onclick="collapseProjectCard(event, ${i})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
+              </div>
+              <div class="project-footer pt-4 mt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+                <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="underline text-white">Découvrir →</a>` : 'Détails'}</span>
+                <span class="mirror-chrome-text">Développer →</span>
+              </div>
+            </article>`;
+          }).join('')}
+        </div>
       </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
     </section>
 
@@ -347,8 +382,168 @@ export default async function handler(req, res) {
     <span>WhatsApp</span>
   </a>` : ''}
 
-  <!-- SCRIPT VIVANT : ENVOI FORMULAIRE + BEACON AUDIENCE IVOIRE.PRO -->
+  <!-- SCRIPT VIVANT : ARBRE BINAIRE (0 & 1) + FORMULAIRE + BEACON AUDIENCE IVOIRE.PRO -->
   <script>
+    const treeCanvas = document.getElementById('binary-tree-canvas');
+    const treeCtx = treeCanvas ? treeCanvas.getContext('2d') : null;
+    const treeWrapper = document.getElementById('binary-tree-wrapper');
+
+    function resizeTreeCanvas() {
+      if (!treeWrapper || !treeCanvas || !treeCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = treeWrapper.getBoundingClientRect();
+      treeCanvas.width = Math.max(1, rect.width) * dpr;
+      treeCanvas.height = Math.max(1, rect.height) * dpr;
+      treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeTreeCanvas);
+    resizeTreeCanvas();
+
+    function drawBit(ctx, bit, x, y, size, alpha, bright) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
+      ctx.font = \`700 \${size}px "JetBrains Mono", monospace\`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = bright ? '#FFFFFF' : '#94A3B8';
+      ctx.fillText(bit, x, y);
+      ctx.restore();
+    }
+
+    function drawBinaryCurve(ctx, p0, p1, p2, count, t, amp, freq, baseSize, seed) {
+      for (let i = 0; i <= count; i++) {
+        const u = ((i / count) + t * 0.14) % 1;
+        const inv = 1 - u;
+        const x = inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x;
+        const y = inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y;
+        const dx = 2 * inv * (p1.x - p0.x) + 2 * u * (p2.x - p1.x);
+        const dy = 2 * inv * (p1.y - p0.y) + 2 * u * (p2.y - p1.y);
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const phase = u * freq - t * 2.5 + seed;
+        const sinV = Math.sin(phase);
+        const cosV = Math.cos(phase);
+        const waveOffset = sinV * amp * Math.sin(u * Math.PI);
+        const bit = ((i + Math.floor(seed * 7)) % 2 === 0) ? '1' : '0';
+        const alpha = (0.28 + (cosV + 1) * 0.34) * Math.sin(u * Math.PI * 0.92 + 0.08);
+        const size = Math.round(baseSize + (cosV + 1) * 1.4);
+        drawBit(ctx, bit, x + nx * waveOffset, y + ny * waveOffset, size, alpha, cosV > 0.35);
+      }
+    }
+
+    function renderBinaryTree(timeMs) {
+      if (!treeWrapper || !treeCanvas || !treeCtx) return;
+      const w = treeWrapper.clientWidth;
+      const h = treeWrapper.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (treeCanvas.height !== Math.round(h * dpr) || treeCanvas.width !== Math.round(w * dpr)) {
+        resizeTreeCanvas();
+      }
+      treeCtx.clearRect(0, 0, w, h);
+      const t = timeMs * 0.001;
+      const isMobile = w < 768;
+      const trunkX = isMobile ? 20 : w * 0.5;
+      const topY = 24;
+      const collarY = h - 78;
+      const bottomY = h - 8;
+      const trunkAmp = isMobile ? 9 : 19;
+
+      let stepCount = 0;
+      for (let y = topY; y <= collarY; y += 17) {
+        stepCount++;
+        const downRatio = (y - topY) / Math.max(1, collarY - topY);
+        const localAmp = trunkAmp * (0.85 + Math.pow(downRatio, 2.2) * 0.6);
+        const phase = y * 0.034 - t * 2.5;
+        const sinV = Math.sin(phase);
+        const cosV = Math.cos(phase);
+        const x1 = trunkX + sinV * localAmp;
+        const x2 = trunkX - sinV * localAmp;
+        const bitA = (stepCount % 2 === 0) ? '1' : '0';
+        const bitB = (stepCount % 2 === 0) ? '0' : '1';
+        drawBit(treeCtx, bitA, x1, y, Math.round(10 + (cosV + 1) * 1.5), 0.36 + (cosV + 1) * 0.32, cosV > 0.25);
+        drawBit(treeCtx, bitB, x2, y, Math.round(10 + (-cosV + 1) * 1.5), 0.36 + (-cosV + 1) * 0.32, -cosV > 0.25);
+      }
+
+      const spread = isMobile ? 76 : Math.min(230, w * 0.22);
+      const roots = [
+        { endX: trunkX - spread, endY: bottomY - 6, cpX: trunkX - spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 1.1 },
+        { endX: trunkX + spread, endY: bottomY - 6, cpX: trunkX + spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 4.9 },
+        { endX: trunkX, endY: bottomY + 2, cpX: trunkX + 4, cpY: collarY + 34, amp: 4, count: 10, seed: 6.1 }
+      ];
+      roots.forEach(r => {
+        drawBinaryCurve(
+          treeCtx,
+          { x: trunkX, y: collarY - 4 },
+          { x: r.cpX, y: r.cpY },
+          { x: r.endX, y: r.endY },
+          r.count,
+          t * 0.85,
+          r.amp,
+          9,
+          9,
+          r.seed
+        );
+      });
+
+      const wrapperRect = treeWrapper.getBoundingClientRect();
+      const cards = document.querySelectorAll('.project-leaf-card');
+      cards.forEach((card, idx) => {
+        if (card.classList.contains('card-expanded-full')) return;
+        const cRect = card.getBoundingClientRect();
+        const cardCenterX = (cRect.left - wrapperRect.left) + cRect.width * 0.5;
+        const isLeftOfTrunk = !isMobile && cardCenterX < trunkX;
+        const leafY = (cRect.top - wrapperRect.top) + Math.min(72, cRect.height * 0.3);
+        const startX = trunkX;
+        const startY = Math.min(collarY - 20, leafY + 42);
+        const endX = isMobile
+          ? (cRect.left - wrapperRect.left) + 6
+          : (isLeftOfTrunk ? (cRect.right - wrapperRect.left) : (cRect.left - wrapperRect.left));
+        const endY = leafY;
+        const cpX = (startX + endX) * 0.5;
+        const cpY = endY - 14;
+        drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, 5, 11, 10, idx * 1.7);
+        drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, -5, 11, 10, idx * 1.7 + Math.PI);
+      });
+
+      requestAnimationFrame(renderBinaryTree);
+    }
+    requestAnimationFrame(renderBinaryTree);
+
+    function expandProjectCard(index) {
+      const card = document.getElementById(\`project-card-\${index}\`);
+      if (!card) return;
+      const isExpanded = card.classList.contains('card-expanded-full');
+      document.querySelectorAll('.project-leaf-card').forEach((other) => {
+        other.classList.remove('card-expanded-full', '!md:mt-0');
+        const exp = other.querySelector('.project-expanded-content');
+        const foot = other.querySelector('.project-footer');
+        if (exp) exp.classList.add('hidden');
+        if (foot) foot.classList.remove('hidden');
+      });
+      if (!isExpanded) {
+        card.classList.add('card-expanded-full', '!md:mt-0');
+        const exp = card.querySelector('.project-expanded-content');
+        const foot = card.querySelector('.project-footer');
+        if (exp) exp.classList.remove('hidden');
+        if (foot) foot.classList.add('hidden');
+      }
+      setTimeout(resizeTreeCanvas, 60);
+    }
+
+    function collapseProjectCard(event, index) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(\`project-card-\${index}\`);
+      if (!card) return;
+      card.classList.remove('card-expanded-full', '!md:mt-0');
+      const exp = card.querySelector('.project-expanded-content');
+      const foot = card.querySelector('.project-footer');
+      if (exp) exp.classList.add('hidden');
+      if (foot) foot.classList.remove('hidden');
+      setTimeout(resizeTreeCanvas, 60);
+    }
+
     navigator.sendBeacon(
       'https://ivoire.pro/api/v1/site/events?pk=ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL',
       new Blob([JSON.stringify({ type: 'view' })], { type: 'application/json' })
