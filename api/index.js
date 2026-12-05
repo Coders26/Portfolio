@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     return '';
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet
+  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman)
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -130,6 +130,7 @@ export default async function handler(req, res) {
     .font-mono-tech {
       font-family: 'JetBrains Mono', monospace;
     }
+    /* Effet Cat-Eye Miroir Chrome Liquide Noir / Gris / Argent */
     .mirror-chrome-text {
       background: linear-gradient(
         var(--light-angle),
@@ -146,31 +147,133 @@ export default async function handler(req, res) {
       background-clip: text;
       color: transparent;
     }
-    .mirror-card {
-      background: linear-gradient(155deg, #121318 0%, #060608 55%, #020203 100%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 20px 40px -15px rgba(0, 0, 0, 0.9);
-      border-radius: 1.5rem;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-    .mirror-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
     .mercury-pill-btn {
-      background: linear-gradient(125deg, #FFFFFF 0%, #E2E8F0 50%, #94A3B8 100%);
+      position: relative;
+      background: linear-gradient(
+        var(--light-angle),
+        #FFFFFF 0%,
+        #E2E8F0 28%,
+        #94A3B8 50%,
+        #FFFFFF 56%,
+        #E2E8F0 85%,
+        #FFFFFF 100%
+      );
+      background-size: 200% 200%;
+      background-position: var(--sweep-pos) 50%;
       color: #020203;
       font-weight: 700;
       border-radius: 9999px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 3px rgba(15, 23, 42, 0.45),
+        0 10px 26px -6px rgba(255, 255, 255, 0.28);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
     .mercury-pill-btn:hover {
-      transform: scale(1.03);
-      box-shadow: 0 10px 26px -4px rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px) scale(1.02);
+      box-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 3px rgba(15, 23, 42, 0.45),
+        0 14px 32px -4px rgba(255, 255, 255, 0.42);
+    }
+    /* Cartes Résine Obsidienne Vernis Cat-Eye Miroir */
+    .mirror-card {
+      position: relative;
+      border-radius: 1.6rem;
+      background: linear-gradient(155deg, #121318 0%, #060608 50%, #020203 100%);
+      border: 1.5px solid transparent;
+      background-clip: padding-box;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 14px 28px -12px rgba(255, 255, 255, 0.14),
+        0 24px 48px -14px rgba(0, 0, 0, 0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      overflow: hidden;
+    }
+    .mirror-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(
+        var(--light-angle),
+        rgba(255, 255, 255, 0.82) 0%,
+        rgba(255, 255, 255, 0.12) 30%,
+        rgba(226, 232, 240, 0.3) 52%,
+        rgba(255, 255, 255, 0.08) 74%,
+        rgba(255, 255, 255, 0.72) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .mirror-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        360px circle at var(--card-x, 50%) var(--card-y, 50%),
+        rgba(255, 255, 255, 0.16),
+        rgba(148, 163, 184, 0.06) 45%,
+        transparent 72%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+    .mirror-card:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.78),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 18px 34px -10px rgba(255, 255, 255, 0.2),
+        0 30px 58px -14px rgba(0, 0, 0, 0.98);
+    }
+    /* Gouttes 3D Vernis Magnétique Noir / Gris / Miroir */
+    .magnetic-drop-3d {
+      position: relative;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse 130% 60% at 50% 108%, rgba(255, 255, 255, 0.45) 0%, rgba(148, 163, 184, 0.16) 40%, transparent 66%),
+        radial-gradient(circle at 35% 30%, #475569 0%, #121216 45%, #020203 88%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.9),
+        inset 0 -2px 6px rgba(255, 255, 255, 0.25),
+        0 20px 38px -10px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+    }
+    .magnetic-drop-3d::before {
+      content: "";
+      position: absolute;
+      top: 13%;
+      left: 18%;
+      width: 35%;
+      height: 15%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.15) 100%);
+      transform: rotate(-24deg);
     }
     .portrait-clean-mask {
-      -webkit-mask-image: radial-gradient(ellipse 70% 68% at 50% 45%, #000 50%, transparent 96%);
-      mask-image: radial-gradient(ellipse 70% 68% at 50% 45%, #000 50%, transparent 96%);
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      height: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      -webkit-mask-image:
+        radial-gradient(ellipse 68% 66% at 50% 44%, #000000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 96%),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000000 14%, #000000 72%, transparent 98%),
+        linear-gradient(to right, transparent 0%, #000000 16%, #000000 84%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(ellipse 68% 66% at 50% 44%, #000000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 96%),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000000 14%, #000000 72%, transparent 98%),
+        linear-gradient(to right, transparent 0%, #000000 16%, #000000 84%, transparent 100%);
+      mask-composite: intersect;
     }
     .card-expanded-full {
       grid-column: 1 / -1 !important;
@@ -189,12 +292,12 @@ export default async function handler(req, res) {
   <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-28">
 
     <!-- 1. STICKY HEADER -->
-    <header class="sticky top-4 z-40 flex items-center justify-between px-6 py-3 mb-14 rounded-full mirror-card backdrop-blur-xl bg-black/85">
-      <a href="#hero" class="flex items-center gap-3">
+    <header class="sticky top-4 z-40 flex items-center justify-between px-6 py-3 mb-14 rounded-full mirror-card !bg-black/85 backdrop-blur-xl">
+      <a href="#hero" class="relative z-10 flex items-center gap-3">
         <span class="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center font-display font-bold text-xs mirror-chrome-text">ΦBE</span>
         <span class="font-display font-bold text-sm sm:text-base">${esc(fullName)}</span>
       </a>
-      <nav class="hidden md:flex items-center gap-6 text-xs text-zinc-300">
+      <nav class="relative z-10 hidden md:flex items-center gap-6 text-xs text-zinc-300">
         <a href="#services" class="hover:text-white">Services &amp; Tarifs</a>
         <a href="#projets" class="hover:text-white">Projets</a>
         <a href="#competences" class="hover:text-white">Compétences</a>
@@ -202,15 +305,15 @@ export default async function handler(req, res) {
         <a href="#blog" class="hover:text-white">Blog</a>
         <a href="#contact" class="hover:text-white">Contact</a>
       </nav>
-      ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="mercury-pill-btn px-4 py-2 text-xs">WhatsApp</a>` : ''}
+      ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="relative z-10 mercury-pill-btn px-4 py-2 text-xs">WhatsApp</a>` : ''}
     </header>
 
     <!-- 2. HERO SECTION -->
     <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-24">
-      <div class="lg:col-span-7 space-y-6">
+      <div class="lg:col-span-7 space-y-6 relative z-20">
         ${profile.is_verified || locationLabel ? `
         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 text-xs font-mono-tech text-zinc-300">
-          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#FFFFFF]"></span>
           <span>${profile.is_verified ? 'PROFIL VÉRIFIÉ • ' : ''}${esc(locationLabel)}</span>
         </div>` : ''}
         <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.06]">${esc(fullName)}</h1>
@@ -218,13 +321,15 @@ export default async function handler(req, res) {
         <div class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">${bioHtml}</div>
         <div class="flex flex-wrap gap-4 pt-2">
           ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="mercury-pill-btn px-7 py-3.5 text-sm">Discuter sur WhatsApp</a>` : ''}
-          ${cvUrl ? `<a href="${esc(cvUrl)}" target="_blank" rel="noopener" class="mirror-card px-6 py-3.5 !rounded-full text-sm font-medium hover:bg-white/10">Télécharger le CV (PDF)</a>` : ''}
+          ${cvUrl ? `<a href="${esc(cvUrl)}" target="_blank" rel="noopener" class="mirror-card px-6 py-3.5 !rounded-full text-sm font-medium hover:bg-white/10"><span class="relative z-10">Télécharger le CV (PDF)</span></a>` : ''}
         </div>
       </div>
       ${photoUrl ? `
-      <div class="lg:col-span-5 flex justify-center">
-        <div class="portrait-clean-mask w-80 h-96 sm:w-96 sm:h-[440px]">
-          <img src="${esc(photoUrl)}" alt="${esc(fullName)}" class="w-full h-full object-cover object-top">
+      <div class="lg:col-span-5 flex justify-center relative">
+        <div class="magnetic-drop-3d w-11 h-11 absolute top-2 left-4 z-20 pointer-events-none"></div>
+        <div class="magnetic-drop-3d w-7 h-7 absolute bottom-12 right-4 z-20 pointer-events-none"></div>
+        <div class="portrait-clean-mask">
+          <img src="${esc(photoUrl)}" alt="" class="w-full h-full object-cover object-top" onerror="this.parentElement.style.display='none'">
         </div>
       </div>` : ''}
     </section>
@@ -239,12 +344,12 @@ export default async function handler(req, res) {
           const cta = s.cta_url || whatsappLink;
           return `
           <article class="mirror-card p-6 flex flex-col justify-between hover:scale-[1.02]">
-            <div>
+            <div class="relative z-10">
               ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
               <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(s.name)}</h3>
               <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
             </div>
-            <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
               <span class="font-bold mirror-chrome-text">${priceStr}</span>
               ${cta ? `<a href="${esc(cta)}" target="_blank" rel="noopener" class="text-xs underline text-white">Réserver →</a>` : ''}
             </div>
@@ -278,7 +383,7 @@ export default async function handler(req, res) {
             const offsetClass = i % 2 === 1 ? 'md:mt-14' : '';
             return `
             <article id="project-card-${i}" data-leaf-side="${side}" onclick="expandProjectCard(${i})" class="project-leaf-card mirror-card p-6 sm:p-7 flex flex-col justify-between cursor-pointer ${offsetClass}">
-              <div>
+              <div class="relative z-10">
                 <div class="flex justify-between items-center mb-3">
                   <span class="text-xs font-mono-tech px-3 py-1 rounded-full bg-white/10">0${i + 1}</span>
                   ${techs ? `<span class="text-xs font-mono-tech text-zinc-400 truncate max-w-[65%]">${esc(techs)}</span>` : ''}
@@ -286,15 +391,15 @@ export default async function handler(req, res) {
                 <h3 class="font-display text-xl font-bold mb-2">${esc(p.title || p.name || '')}</h3>
                 <p class="project-summary text-sm text-zinc-300 leading-relaxed clamp-3">${esc(p.description || '')}</p>
               </div>
-              <div class="project-expanded-content hidden mt-5 pt-4 border-t border-white/15 space-y-4 cursor-default" onclick="event.stopPropagation()">
-                ${cover ? `<img src="${esc(cover)}" alt="${esc(p.title || p.name || '')}" class="w-full h-56 object-cover rounded-xl border border-white/10">` : ''}
+              <div class="project-expanded-content hidden relative z-10 mt-5 pt-4 border-t border-white/15 space-y-4 cursor-default" onclick="event.stopPropagation()">
+                ${cover ? `<img src="${esc(cover)}" alt="" class="w-full h-56 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
                 <p class="text-sm text-zinc-200 leading-relaxed">${esc(p.description || '')}</p>
                 <div class="flex items-center justify-between gap-3 pt-1">
                   ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir le projet →</a>` : '<span></span>'}
                   <button type="button" onclick="collapseProjectCard(event, ${i})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
                 </div>
               </div>
-              <div class="project-footer pt-4 mt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+              <div class="project-footer relative z-10 pt-4 mt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
                 <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="underline text-white">Lien →</a>` : 'Aperçu'}</span>
                 <span class="mirror-chrome-text font-semibold">Développer →</span>
               </div>
@@ -314,8 +419,8 @@ export default async function handler(req, res) {
           const skLevel = typeof sk === 'object' && sk.level ? sk.level : '';
           return `
           <div class="mirror-card p-5 flex items-center justify-between">
-            <span class="font-medium text-sm text-white">${esc(skName)}</span>
-            ${skLevel ? `<span class="text-xs font-mono-tech mirror-chrome-text">${esc(skLevel)}</span>` : ''}
+            <span class="relative z-10 font-medium text-sm text-white">${esc(skName)}</span>
+            ${skLevel ? `<span class="relative z-10 text-xs font-mono-tech mirror-chrome-text">${esc(skLevel)}</span>` : ''}
           </div>`;
         }).join('')}
       </div>` : `<p class="text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
@@ -327,20 +432,24 @@ export default async function handler(req, res) {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         ${experiences.map(exp => `
           <article class="mirror-card p-6">
-            ${exp.period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(exp.period)}</span>` : ''}
-            <h3 class="font-display text-xl font-bold mt-1">${esc(exp.job_title || exp.title || '')}</h3>
-            ${exp.company ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(exp.company)}</p>` : ''}
-            <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(exp.description || '')}</p>
+            <div class="relative z-10">
+              ${exp.period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(exp.period)}</span>` : ''}
+              <h3 class="font-display text-xl font-bold mt-1">${esc(exp.job_title || exp.title || '')}</h3>
+              ${exp.company ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(exp.company)}</p>` : ''}
+              <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(exp.description || '')}</p>
+            </div>
           </article>
         `).join('')}
         ${educations.map(ed => {
           const period = ed.period || [ed.start_year, ed.end_year].filter(Boolean).join(' — ');
           return `
           <article class="mirror-card p-6">
-            ${period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(period)}</span>` : ''}
-            <h3 class="font-display text-xl font-bold mt-1">${esc(ed.degree || ed.title || '')}</h3>
-            ${(ed.school || ed.institution) ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(ed.school || ed.institution)}</p>` : ''}
-            <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(ed.description || '')}</p>
+            <div class="relative z-10">
+              ${period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(period)}</span>` : ''}
+              <h3 class="font-display text-xl font-bold mt-1">${esc(ed.degree || ed.title || '')}</h3>
+              ${(ed.school || ed.institution) ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(ed.school || ed.institution)}</p>` : ''}
+              <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(ed.description || '')}</p>
+            </div>
           </article>`;
         }).join('')}
       </div>
@@ -355,18 +464,18 @@ export default async function handler(req, res) {
           const img = post.featured_image_thumb || post.featured_image || '';
           return `
           <article id="blog-card-${idx}" onclick="expandBlogCard(${idx})" class="blog-mirror-card mirror-card p-6 flex flex-col justify-between cursor-pointer">
-            <div>
+            <div class="relative z-10">
               <h3 class="font-display text-lg font-bold mb-2">${esc(post.title || '')}</h3>
               <p class="blog-excerpt text-sm text-zinc-300 leading-relaxed clamp-3">${esc(post.excerpt || '')}</p>
             </div>
-            <div class="blog-full-content hidden mt-4 pt-4 border-t border-white/15 space-y-3 cursor-default" onclick="event.stopPropagation()">
-              ${img ? `<img src="${esc(img)}" alt="${esc(post.featured_image_alt || post.title || '')}" class="w-full h-44 object-cover rounded-xl border border-white/10">` : ''}
+            <div class="blog-full-content hidden relative z-10 mt-4 pt-4 border-t border-white/15 space-y-3 cursor-default" onclick="event.stopPropagation()">
+              ${img ? `<img src="${esc(img)}" alt="" class="w-full h-44 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
               <p class="text-sm text-zinc-200 leading-relaxed">${esc(post.excerpt || '')}</p>
               <div class="flex justify-end">
                 <button type="button" onclick="collapseBlogCard(event, ${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
               </div>
             </div>
-            <div class="blog-footer pt-4 mt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+            <div class="blog-footer relative z-10 pt-4 mt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
               <span>Article</span>
               <span class="mirror-chrome-text font-semibold">Lire →</span>
             </div>
@@ -377,25 +486,27 @@ export default async function handler(req, res) {
 
     <!-- 8. CONTACT & RÉSEAUX SOCIAUX -->
     <section id="contact" class="mirror-card p-8 max-w-2xl mx-auto">
-      <h2 class="font-display text-2xl font-bold mb-2">Démarrer un projet</h2>
-      <p class="text-sm text-zinc-400 mb-4">
-        Votre demande arrive directement dans mon espace professionnel Ivoire.pro${whatsappLink ? ` ou via <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="text-white underline">WhatsApp</a>` : ''}.
-      </p>
-      <div class="flex flex-wrap gap-4 text-xs text-zinc-300 mb-6">
-        ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
-        ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
-        ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
-          <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
-        `).join('')}
+      <div class="relative z-10">
+        <h2 class="font-display text-2xl font-bold mb-2">Démarrer un projet</h2>
+        <p class="text-sm text-zinc-400 mb-4">
+          Votre demande arrive directement dans mon espace professionnel Ivoire.pro${whatsappLink ? ` ou via <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="text-white underline">WhatsApp</a>` : ''}.
+        </p>
+        <div class="flex flex-wrap gap-4 text-xs text-zinc-300 mb-6">
+          ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
+          ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
+          ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
+            <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
+          `).join('')}
+        </div>
+        <form id="ivoire-contact-form" class="space-y-4">
+          <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <input type="tel" name="phone" placeholder="Votre numéro WhatsApp / Téléphone *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <input type="email" name="email" placeholder="Votre email (optionnel)" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <textarea name="message" rows="4" placeholder="Décrivez votre besoin *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
+          <button type="submit" class="mercury-pill-btn w-full py-3.5 text-sm">Envoyer la demande</button>
+          <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
+        </form>
       </div>
-      <form id="ivoire-contact-form" class="space-y-4">
-        <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
-        <input type="tel" name="phone" placeholder="Votre numéro WhatsApp / Téléphone *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
-        <input type="email" name="email" placeholder="Votre email (optionnel)" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
-        <textarea name="message" rows="4" placeholder="Décrivez votre besoin *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
-        <button type="submit" class="mercury-pill-btn w-full py-3.5 text-sm">Envoyer la demande</button>
-        <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
-      </form>
     </section>
   </div>
 
@@ -405,8 +516,36 @@ export default async function handler(req, res) {
     <span>WhatsApp</span>
   </a>` : ''}
 
-  <!-- SCRIPT VIVANT : ARBRE BINAIRE (0 & 1) + POUSSIÈRE ARGENTÉE + FORMULAIRE + BEACON -->
+  <!-- SCRIPT VIVANT : REFLET CAT-EYE + ARBRE BINAIRE (0 & 1) + POUSSIÈRE ARGENTÉE + FORMULAIRE + BEACON -->
   <script>
+    const rootEl = document.documentElement;
+    const allMirrorCards = document.querySelectorAll('.mirror-card');
+    let targetSweep = 48;
+    let currentSweep = 48;
+    let lastMoveTime = Date.now();
+
+    window.addEventListener('pointermove', (e) => {
+      lastMoveTime = Date.now();
+      targetSweep = (e.clientX / Math.max(1, window.innerWidth)) * 100;
+      allMirrorCards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--card-x', \`\${e.clientX - rect.left}px\`);
+        card.style.setProperty('--card-y', \`\${e.clientY - rect.top}px\`);
+      });
+    });
+
+    function animateChromeSweep() {
+      if (Date.now() - lastMoveTime > 2400) {
+        targetSweep = 50 + Math.sin(Date.now() * 0.0012) * 26;
+      }
+      currentSweep += (targetSweep - currentSweep) * 0.1;
+      const angle = Math.round(112 + (currentSweep - 50) * 0.9);
+      rootEl.style.setProperty('--sweep-pos', \`\${Math.round(currentSweep)}%\`);
+      rootEl.style.setProperty('--light-angle', \`\${angle}deg\`);
+      requestAnimationFrame(animateChromeSweep);
+    }
+    requestAnimationFrame(animateChromeSweep);
+
     const treeCanvas = document.getElementById('binary-tree-canvas');
     const treeCtx = treeCanvas ? treeCanvas.getContext('2d') : null;
     const treeWrapper = document.getElementById('binary-tree-wrapper');
