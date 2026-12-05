@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="fr" class="scroll-smooth dark">
-<head>
+<!DOCTYPE html><html lang="fr" class="scroll-smooth"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TEYA Ama Phoebé (ΦBE) — Portfolio Miroir Obsidienne</title>
-    <meta name="description" content="Portfolio de TEYA Ama Phoebé (ΦBE) : Ingénieure Logiciel Fullstack/Backend, IoT & Edge AI, GDG Cloud Abidjan & Women Techmakers Ambassador.">
+    <title>{{ profile.full_name }} — {{ profile.headline }}</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',
@@ -44,26 +41,75 @@ globalThis.tailwind.config = {
         'xl': '28px',
         'full': '9999px',
       },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
       fontFamily: {
-        'display': ['"Syne"', '"Space Grotesk"', 'sans-serif'],
-        'body': ['"Plus Jakarta Sans"', '"Ubuntu"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', '"Space Mono"', 'monospace'],
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'surface-exit': '220ms',
+        'chrome-sweep': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'chrome-sweep': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+        'chrome-sweep': 'ease-out',
       },
     },
   },
 };
-    </script>
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Syne:wght@600;700;800&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
     <style>
+        /* ==========================================================================
+           VARIABLES & FOND VERNIS GEL NOIR LAQUÉ (#020203)
+           ========================================================================== */
         :root {
-            --sweep-pos: 48%;
-            --light-angle: 120deg;
+            --sweep-pos: 45%;
+            --light-angle: 125deg;
             --bg-obsidian: #020203;
         }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Ubuntu', sans-serif;
             background-color: var(--bg-obsidian);
             color: #FFFFFF;
             overflow-x: hidden;
@@ -72,11 +118,14 @@ globalThis.tailwind.config = {
                 radial-gradient(circle at 84% 20%, rgba(226, 232, 240, 0.07) 0%, transparent 48%);
         }
         .font-display {
-            font-family: 'Syne', sans-serif;
+            font-family: 'Syne', 'Space Grotesk', sans-serif;
         }
         .font-mono-tech {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'JetBrains Mono', 'Space Mono', monospace;
         }
+        /* ==========================================================================
+           TYPOGRAPHIE & BOUTONS CHROME LIQUIDE / MERCURE POLI
+           ========================================================================== */
         .mirror-chrome-text {
             background: linear-gradient(
                 var(--light-angle),
@@ -122,6 +171,9 @@ globalThis.tailwind.config = {
                 inset 0 -2px 3px rgba(15, 23, 42, 0.45),
                 0 14px 32px -4px rgba(255, 255, 255, 0.42);
         }
+        /* ==========================================================================
+           CARTES RÉSINE OBSIDIENNE LAQUÉE AVEC REFLET SPÉCULAIRE
+           ========================================================================== */
         .mirror-card {
             position: relative;
             border-radius: 1.6rem;
@@ -178,6 +230,9 @@ globalThis.tailwind.config = {
                 inset 0 18px 34px -10px rgba(255, 255, 255, 0.2),
                 0 30px 58px -14px rgba(0, 0, 0, 0.98);
         }
+        /* ==========================================================================
+           GOUTTES 3D VERNIS MAGNÉTIQUE CHROME / MIROIR
+           ========================================================================== */
         .magnetic-drop-3d {
             position: relative;
             border-radius: 50%;
@@ -201,6 +256,9 @@ globalThis.tailwind.config = {
             background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.15) 100%);
             transform: rotate(-24deg);
         }
+        /* ==========================================================================
+           PORTRAIT SANS CADRE À DROITE : FONDU DOUX DANS #020203 (SANS EFFET)
+           ========================================================================== */
         .portrait-clean-mask {
             position: relative;
             width: 100%;
@@ -226,6 +284,9 @@ globalThis.tailwind.config = {
             object-position: center 16%;
             display: block;
         }
+        /* ==========================================================================
+           CARTE DÉVELOPPÉE SUR PLACE
+           ========================================================================== */
         .card-expanded-full {
             grid-column: 1 / -1 !important;
             z-index: 25;
@@ -234,6 +295,9 @@ globalThis.tailwind.config = {
                 inset 0 -1px 0 rgba(255, 255, 255, 0.25),
                 0 34px 72px -12px rgba(0, 0, 0, 0.99) !important;
         }
+        /* ==========================================================================
+           BLOG : CARTES DE TAILLE STRICTEMENT IDENTIQUE
+           ========================================================================== */
         .blog-uniform-card {
             height: 295px;
             display: flex;
@@ -254,10 +318,12 @@ globalThis.tailwind.config = {
     </style>
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
+    <!-- Canvas global : animation de poussière argentée qui se dissipe au clic sur "← Retour" -->
     <canvas id="dust-dissipation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-
     <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-20">
-        <!-- 1. NAVIGATION -->
+        <!-- ======================================================================
+             1. BARRE DE NAVIGATION SUPÉRIEURE SOBRE
+             ====================================================================== -->
         <header id="top" class="sticky top-4 z-40 flex items-center justify-between px-4 sm:px-6 py-3 mb-12 rounded-full mirror-card !bg-black/85 backdrop-blur-xl">
             <a href="#hero" class="relative z-10 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full mirror-card flex items-center justify-center font-display font-bold text-sm">
@@ -265,76 +331,83 @@ globalThis.tailwind.config = {
                 </div>
                 <div class="flex flex-col">
                     <span class="font-display font-bold tracking-tight text-sm sm:text-base text-white leading-none">
-                        TEYA Ama Phoebé
+                        {{ profile.full_name }}
                     </span>
                     <span class="text-[10px] font-mono-tech text-zinc-400 tracking-widest uppercase mt-0.5">
-                        Obsidian Mirror
+                        {{ profile.location }}
                     </span>
                 </div>
             </a>
             <nav class="relative z-10 flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-zinc-300">
                 <a href="#hero" class="hover:text-white transition-colors hidden sm:inline">Hero</a>
                 <a href="#projets" class="hover:text-white transition-colors">Projets</a>
+                <a href="#services" class="hover:text-white transition-colors hidden md:inline">Services</a>
+                <a href="#parcours" class="hover:text-white transition-colors hidden md:inline">Parcours</a>
                 <a href="#au-dela-du-code" class="hover:text-white transition-colors">Au-delà du code</a>
                 <a href="#blog" class="hover:text-white transition-colors">Blog</a>
-                <a href="#prompt-stitch" class="mercury-pill-btn px-4 py-2 text-xs">
-                    Contact
+                <a href="{{ contact.whatsapp_link }}" class="mercury-pill-btn px-4 py-2 text-xs">
+                    WhatsApp
                 </a>
             </nav>
         </header>
-
-        <!-- 2. HERO -->
-        <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-28">
+        <!-- ======================================================================
+             2. SECTION HERO EN 2 COLONNES (TEXTE À GAUCHE, PORTRAIT FONDU À DROITE)
+             ====================================================================== -->
+        <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center mb-28">
+            <!-- Colonne Gauche -->
             <div class="lg:col-span-7 space-y-6 text-left relative z-20">
                 <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full mirror-card !bg-black/75 text-xs font-mono-tech tracking-wider text-zinc-200">
                     <span class="relative z-10 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#FFFFFF]"></span>
-                    <span class="relative z-10">ΦBE • OBSIDIAN MIRROR PORTFOLIO</span>
+                    <span class="relative z-10">{{ profile.location }}</span>
                 </div>
                 <div>
                     <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight text-white">
-                        TEYA Ama Phoebé
+                        {{ profile.full_name }}
                     </h1>
                     <p class="font-display text-xl sm:text-3xl font-bold tracking-tight leading-snug mirror-chrome-text mt-2">
-                        Ingénieure Logiciel Fullstack / Backend • IoT &amp; Edge AI
+                        {{ profile.headline }}
                     </p>
                 </div>
-                <p class="text-sm sm:text-base text-zinc-300 max-w-xl leading-relaxed">
-                    Organisatrice <strong class="text-white">GDG Cloud Abidjan</strong> et <strong class="text-white">Women Techmakers (WTM) Ambassador</strong>. Je conçois des architectures logicielles robustes, des systèmes embarqués Edge AI &amp; IoT et des programmes techniques à fort impact.
-                </p>
+                <div class="text-sm sm:text-base text-zinc-300 max-w-xl leading-relaxed">
+                    {{{ profile.bio_html }}}
+                </div>
                 <div class="flex flex-wrap gap-2 text-xs text-zinc-300">
-                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15">Fullstack &amp; Backend</span>
-                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15">IoT &amp; Edge AI</span>
-                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15">GDG Cloud Abidjan • WTM</span>
+                    {{#skills.items}}
+                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15">{{ name }} • {{ level }}</span>
+                    {{/skills.items}}
                 </div>
                 <div class="flex flex-wrap items-center gap-4 pt-2">
-                    <a href="#projets" class="mercury-pill-btn px-7 py-3.5 text-sm">
-                        Explorer les projets
+                    <a href="{{ contact.whatsapp_link }}" class="mercury-pill-btn px-7 py-3.5 text-sm">
+                        WhatsApp
                     </a>
-                    <a href="#au-dela-du-code" class="mirror-card !bg-black/75 px-6 py-3.5 !rounded-full text-sm font-medium text-white hover:bg-white/10 transition-colors">
-                        <span class="relative z-10">Au-delà du code</span>
+                    <a href="{{ contact.cv_url }}" class="mirror-card !bg-black/75 px-6 py-3.5 !rounded-full text-sm font-medium text-white hover:bg-white/10 transition-colors">
+                        <span class="relative z-10">CV</span>
+                    </a>
+                    <a href="#projets" class="mirror-card !bg-black/75 px-6 py-3.5 !rounded-full text-sm font-medium text-white hover:bg-white/10 transition-colors">
+                        <span class="relative z-10">Explorer les projets</span>
                     </a>
                 </div>
+                <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono-tech text-zinc-400">
+                    <span>{{ contact.phone }}</span>
+                    <span>{{ contact.email }}</span>
+                    {{#social.items}}
+                    <a href="{{ url }}" class="hover:text-white transition-colors inline-flex items-center gap-1.5">{{{ icon_svg }}} {{ network }}</a>
+                    {{/social.items}}
+                </div>
             </div>
-
+            <!-- Colonne Droite : Photo sans cadre, fondue dans #020203, sans effet -->
             <div class="lg:col-span-5 flex flex-col items-center relative">
                 <div class="magnetic-drop-3d w-11 h-11 absolute top-2 left-2 sm:left-5 z-20 pointer-events-none"></div>
                 <div class="magnetic-drop-3d w-7 h-7 absolute bottom-20 right-2 sm:right-4 z-20 pointer-events-none"></div>
                 <div class="portrait-clean-mask">
-                    <img id="hero-portrait-img" src="https://lh3.googleusercontent.com/aida/ALJJyrATOvAo-qzgFaj7tVfKhPPgJmWaSLdaxWpjHlAA1mNmTBoCBdqXG209KHyvgvPyFPd-dMPbVY0YmpHmkoCNg-QUgcPD3ppLRL0q7hrSQY47EgDCnR-FjfItVcvtl6PNuWu-x2vKubUEze8y9MjyIXbt805XGxsf9rkr4C36zfkGWMonj7WVYSslvr7LJleUjnanf2ycKnH2D8Wm67914Hkvfg7PbT-faJBspL0wHX0H87m5E3UZcw" alt="Portrait de TEYA Ama Phoebé" class="portrait-photo">
+                    <img id="hero-portrait-img" src="{{ profile.photo_url }}" alt="{{ profile.full_name }}" class="portrait-photo">
                 </div>
-                <div class="relative z-20 -mt-4">
-                    <input type="file" id="hero-portrait-input" accept="image/*" class="hidden" onchange="handleHeroPortraitUpload(event)">
-                    <button type="button" onclick="document.getElementById('hero-portrait-input').click()" class="mirror-card !bg-black/85 px-4 py-2 !rounded-full text-xs font-medium text-zinc-200 hover:text-white flex items-center gap-2">
-                        <svg class="relative z-10 w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                        </svg>
-                        <span class="relative z-10">Importer ma photo</span>
-                    </button>
-                </div>
+                
             </div>
         </section>
-
-        <!-- 3. PROJETS — ARBRE BINAIRE -->
+        <!-- ======================================================================
+             3. SECTION PROJETS — ARBRE DE CROISSANCE TECH BINAIRE (0 & 1)
+             ====================================================================== -->
         <section id="projets" class="relative mb-28">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
                 <div>
@@ -352,199 +425,109 @@ globalThis.tailwind.config = {
             <div id="binary-tree-wrapper" class="relative pt-4 pb-28">
                 <canvas id="binary-tree-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
                 <div id="projects-grid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-16 lg:gap-x-28 gap-y-12 items-start">
+                    {{#portfolio.items}}
                     <article id="project-card-0" data-leaf-side="left" onclick="expandProjectCard(0)" class="project-leaf-card mirror-card p-6 sm:p-7 cursor-pointer group">
                         <div class="relative z-10">
                             <div class="flex items-center justify-between gap-2 mb-4">
                                 <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                    Edge AI • Offline-First • LoRaWAN
+                                    {{ technologies }}
                                 </span>
                                 <span class="text-xs font-mono-tech font-bold mirror-chrome-text">01</span>
                             </div>
                             <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                                DomoSo Agri-Watch
+                                {{ title }}
                             </h3>
                             <p class="project-summary text-sm leading-relaxed text-zinc-300">
-                                Système Edge-to-Cloud Offline-First de surveillance sanitaire du bétail sur Raspberry Pi avec vision par ordinateur YOLOv11n et télémétrie LoRaWAN.
+                                {{ description }}
                             </p>
+                            <div class="mb-4">
+                                <img src="{{ cover_url }}" alt="{{ title }}" class="w-full h-44 object-cover rounded-2xl border border-white/10">
+                            </div>
                             <div class="project-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Inférence Edge</p>
-                                        <p class="text-sm text-white">Détection comportementale locale via YOLOv11n sur Raspberry Pi sans dépendance réseau continue.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Sync Offline-First</p>
-                                        <p class="text-sm text-white">File locale SQLite synchronisée via passerelle LoRaWAN longue portée dès que la liaison est disponible.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Impact Terrain</p>
-                                        <p class="text-sm text-white">Alertes sanitaires précoces pour réduire la mortalité et optimiser le suivi vétérinaire.</p>
-                                    </div>
-                                </div>
                                 <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
                                     <div class="flex flex-wrap gap-2 text-xs font-mono-tech">
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Python</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">YOLOv11n</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Raspberry Pi</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">LoRaWAN</span>
+                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">{{ technologies }}</span>
+                                        <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">{{ url }}</a>
                                     </div>
-                                    <button type="button" onclick="collapseProjectCard(event, 0)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
+                                    <button onclick="collapseProjectCard(event, 0)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
                                         ← Retour
                                     </button>
                                 </div>
                             </div>
                             <div class="project-footer pt-5 mt-5 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300">
-                                <span>Raspberry Pi • YOLOv11n • LoRaWAN</span>
+                                <span>{{ technologies }}</span>
                                 <span class="font-semibold mirror-chrome-text">Développer →</span>
                             </div>
                         </div>
                     </article>
-
-                    <article id="project-card-1" data-leaf-side="right" onclick="expandProjectCard(1)" class="project-leaf-card mirror-card p-6 sm:p-7 cursor-pointer group md:mt-16">
-                        <div class="relative z-10">
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                    GovTech • Fullstack • Parc IT
-                                </span>
-                                <span class="text-xs font-mono-tech font-bold mirror-chrome-text">02</span>
-                            </div>
-                            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                                Système de Gestion de Parc Informatique — Mairie de Cocody
-                            </h3>
-                            <p class="project-summary text-sm leading-relaxed text-zinc-300">
-                                Application centralisée d'inventaire, d'affectation, de traçabilité et de maintenance des équipements informatiques des services municipaux de Cocody.
-                            </p>
-                            <div class="project-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Inventaire &amp; Traçabilité</p>
-                                        <p class="text-sm text-white">Suivi complet des ordinateurs, imprimantes, réseaux et affectations par direction municipale.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Maintenance &amp; Tickets</p>
-                                        <p class="text-sm text-white">Gestion des pannes, interventions techniques, historique des réparations et suivi des garanties.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Pilotage DSI</p>
-                                        <p class="text-sm text-white">Tableaux de bord et rapports d'état du parc pour accélérer la prise de décision.</p>
-                                    </div>
-                                </div>
-                                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                                    <div class="flex flex-wrap gap-2 text-xs font-mono-tech">
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Fullstack Web</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Base Relationnelle</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Gestion d'Actifs IT</span>
-                                    </div>
-                                    <button type="button" onclick="collapseProjectCard(event, 1)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                        ← Retour
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="project-footer pt-5 mt-5 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300">
-                                <span>Inventaire • Maintenance • Supervision</span>
-                                <span class="font-semibold mirror-chrome-text">Développer →</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article id="project-card-2" data-leaf-side="left" onclick="expandProjectCard(2)" class="project-leaf-card mirror-card p-6 sm:p-7 cursor-pointer group">
-                        <div class="relative z-10">
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                    Wearable NFC • ESP32 DIY
-                                </span>
-                                <span class="text-xs font-mono-tech font-bold mirror-chrome-text">03</span>
-                            </div>
-                            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                                Smart NFC Nail Extensions &amp; ESP32 DIY
-                            </h3>
-                            <p class="project-summary text-sm leading-relaxed text-zinc-300">
-                                Intégration de puces NFC flexibles sous gel magnétique et conception de prototypes électroniques ESP32 avec capteurs et télémétrie.
-                            </p>
-                            <div class="project-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Micro-NFC</p>
-                                        <p class="text-sm text-white">Encapsulation de tags 13.56 MHz et programmation NDEF pour interactions sans contact.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Électronique ESP32</p>
-                                        <p class="text-sm text-white">Câblage de capteurs, filtrage des mesures et envoi de données vers des interfaces web/mobiles.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Approche Maker</p>
-                                        <p class="text-sm text-white">Allier esthétique matière, prototypage rapide et logique embarquée.</p>
-                                    </div>
-                                </div>
-                                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                                    <div class="flex flex-wrap gap-2 text-xs font-mono-tech">
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">NFC</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">ESP32</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Capteurs DIY</span>
-                                    </div>
-                                    <button type="button" onclick="collapseProjectCard(event, 2)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                        ← Retour
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="project-footer pt-5 mt-5 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300">
-                                <span>NFC • ESP32 • Prototypage</span>
-                                <span class="font-semibold mirror-chrome-text">Développer →</span>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article id="project-card-3" data-leaf-side="right" onclick="expandProjectCard(3)" class="project-leaf-card mirror-card p-6 sm:p-7 cursor-pointer group md:mt-16">
-                        <div class="relative z-10">
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                    Cloud &amp; Backend • Multi-Pays
-                                </span>
-                                <span class="text-xs font-mono-tech font-bold mirror-chrome-text">04</span>
-                            </div>
-                            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                                Plateforme &amp; Architecture Backend Scalable
-                            </h3>
-                            <p class="project-summary text-sm leading-relaxed text-zinc-300">
-                                Conception d'APIs, services backend et architectures cloud fiables pour soutenir des applications web, mobiles et des programmes communautaires à large échelle.
-                            </p>
-                            <div class="project-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">API &amp; Services</p>
-                                        <p class="text-sm text-white">Endpoints modulaires, authentification sécurisée et traitement asynchrone des tâches.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Scalabilité</p>
-                                        <p class="text-sm text-white">Structuration des données et des déploiements pour absorber la montée en charge multi-utilisateurs.</p>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
-                                        <p class="text-[11px] font-mono-tech text-zinc-400 uppercase mb-1">Fiabilité</p>
-                                        <p class="text-sm text-white">Observabilité, gestion d'erreurs et maintenabilité sur la durée.</p>
-                                    </div>
-                                </div>
-                                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                                    <div class="flex flex-wrap gap-2 text-xs font-mono-tech">
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Backend API</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Cloud</span>
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">Architecture</span>
-                                    </div>
-                                    <button type="button" onclick="collapseProjectCard(event, 3)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                        ← Retour
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="project-footer pt-5 mt-5 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300">
-                                <span>APIs • Cloud • Systèmes Distribués</span>
-                                <span class="font-semibold mirror-chrome-text">Développer →</span>
-                            </div>
-                        </div>
-                    </article>
+                    {{/portfolio.items}}
                 </div>
             </div>
         </section>
+        <!-- ======================================================================
+             3B. SERVICES & PARCOURS
+             ====================================================================== -->
+        <section id="services" class="mb-28">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
+                <div>
+                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
+                        Services &amp; Tarifs
+                    </p>
+                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
+                        Services
+                    </h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                {{#services.items}}
+                <article class="mirror-card p-6 sm:p-7">
+                    <div class="relative z-10 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-mono-tech text-zinc-400">{{ duration }}</span>
+                            <span class="text-sm font-mono-tech font-bold mirror-chrome-text">{{ price_display }}</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white">{{ name }}</h3>
+                        <p class="text-sm text-zinc-300 leading-relaxed">{{ description }}</p>
+                        <div class="pt-2">
+                            <a href="{{ cta_url }}" class="mercury-pill-btn inline-block px-5 py-2 text-xs">
+                                {{ cta_url }}
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                {{/services.items}}
+            </div>
+        </section>
 
-        <!-- 4. AU-DELÀ DU CODE -->
+        <section id="parcours" class="mb-28">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
+                <div>
+                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
+                        Expériences &amp; Formations
+                    </p>
+                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
+                        Parcours
+                    </h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                {{#experiences.items}}
+                <article class="mirror-card p-6 sm:p-7">
+                    <div class="relative z-10 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 text-xs font-mono-tech text-zinc-400">
+                            <span>{{ company }}</span>
+                            <span>{{ period }}</span>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white">{{ job_title }}</h3>
+                        <p class="text-sm text-zinc-300 leading-relaxed">{{ description }}</p>
+                    </div>
+                </article>
+                {{/experiences.items}}
+            </div>
+        </section>
+        <!-- ======================================================================
+             4. SECTION « AU-DELÀ DU CODE » (DÉVELOPPABLE + PHOTO + TEXTE ÉDITABLE)
+             ====================================================================== -->
         <section id="au-dela-du-code" class="mb-28">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
                 <div>
@@ -556,10 +539,11 @@ globalThis.tailwind.config = {
                     </h2>
                 </div>
                 <p class="text-xs sm:text-sm text-zinc-400 max-w-md">
-                    Clique sur une carte pour ouvrir sa page sur place, ajouter une photo et rédiger ou modifier ton texte (enregistré localement).
+                    Clique sur une carte pour ouvrir sa page sur place, ajouter une photo et rédiger ou modifier ton texte (enregistré automatiquement dans ton navigateur).
                 </p>
             </div>
             <div id="beyond-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                <!-- Au-delà 0 : Leadership GDG Cloud & WTM -->
                 <article id="beyond-card-0" onclick="expandBeyondCard(0)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
                     <div class="relative z-10">
                         <div class="flex items-center justify-between gap-2 mb-4">
@@ -576,9 +560,10 @@ globalThis.tailwind.config = {
                         </p>
                         <div class="beyond-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
                             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                                <!-- Zone Photo -->
                                 <div class="lg:col-span-5 space-y-3">
                                     <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-0" src="" alt="Photo Leadership GDG Cloud &amp; WTM" class="hidden w-full h-full object-cover">
+                                        <img id="beyond-img-0" src alt="Photo Leadership GDG Cloud &amp; WTM" class="hidden w-full h-full object-cover">
                                         <span id="beyond-img-placeholder-0" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
                                             Aucune photo ajoutée pour cette rubrique
                                         </span>
@@ -588,11 +573,12 @@ globalThis.tailwind.config = {
                                         + Ajouter / changer la photo
                                     </button>
                                 </div>
+                                <!-- Zone Écriture -->
                                 <div class="lg:col-span-7 space-y-3">
                                     <label for="beyond-editor-0" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
                                         Récit &amp; notes personnelles
                                     </label>
-                                    <textarea id="beyond-editor-0" rows="7" oninput="handleBeyondTextChange(0)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none p-4 text-sm text-zinc-100 leading-relaxed">Organisation de meetups, conférences et initiatives inclusives pour faire grandir la communauté tech et accompagner les femmes dans le numérique à Abidjan.</textarea>
+                                    <textarea id="beyond-editor-0" rows="7" oninput="handleBeyondTextChange(0)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Organisation de meetups, conférences et initiatives inclusives pour faire grandir la communauté tech et accompagner les femmes dans le numérique à Abidjan. Ajoute ici tes anecdotes, événements marquants et photos de scènes ou d'ateliers.</textarea>
                                     <div class="flex items-center justify-between pt-1">
                                         <span id="beyond-status-0" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
                                         <button type="button" onclick="collapseBeyondCard(event, 0)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
@@ -604,7 +590,7 @@ globalThis.tailwind.config = {
                         </div>
                     </div>
                 </article>
-
+                <!-- Au-delà 1 : Program Management FlutterFire Summer Camp -->
                 <article id="beyond-card-1" onclick="expandBeyondCard(1)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
                     <div class="relative z-10">
                         <div class="flex items-center justify-between gap-2 mb-4">
@@ -623,7 +609,7 @@ globalThis.tailwind.config = {
                             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                 <div class="lg:col-span-5 space-y-3">
                                     <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-1" src="" alt="Photo FlutterFire Summer Camp" class="hidden w-full h-full object-cover">
+                                        <img id="beyond-img-1" src alt="Photo FlutterFire Summer Camp" class="hidden w-full h-full object-cover">
                                         <span id="beyond-img-placeholder-1" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
                                             Aucune photo ajoutée pour cette rubrique
                                         </span>
@@ -637,7 +623,7 @@ globalThis.tailwind.config = {
                                     <label for="beyond-editor-1" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
                                         Récit &amp; notes personnelles
                                     </label>
-                                    <textarea id="beyond-editor-1" rows="7" oninput="handleBeyondTextChange(1)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none p-4 text-sm text-zinc-100 leading-relaxed">Coordination de programme, structuration des parcours d'apprentissage et mentorat de développeurs sur plusieurs pays africains.</textarea>
+                                    <textarea id="beyond-editor-1" rows="7" oninput="handleBeyondTextChange(1)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Coordination de programme, structuration des parcours d'apprentissage et mentorat de développeurs sur plusieurs pays africains. Ajoute ici tes bilans de cohortes, moments clés et visuels.</textarea>
                                     <div class="flex items-center justify-between pt-1">
                                         <span id="beyond-status-1" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
                                         <button type="button" onclick="collapseBeyondCard(event, 1)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
@@ -649,7 +635,7 @@ globalThis.tailwind.config = {
                         </div>
                     </div>
                 </article>
-
+                <!-- Au-delà 2 : Hardware & IoT DIY -->
                 <article id="beyond-card-2" onclick="expandBeyondCard(2)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
                     <div class="relative z-10">
                         <div class="flex items-center justify-between gap-2 mb-4">
@@ -668,7 +654,7 @@ globalThis.tailwind.config = {
                             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                 <div class="lg:col-span-5 space-y-3">
                                     <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-2" src="" alt="Photo Hardware &amp; IoT DIY" class="hidden w-full h-full object-cover">
+                                        <img id="beyond-img-2" src alt="Photo Hardware &amp; IoT DIY" class="hidden w-full h-full object-cover">
                                         <span id="beyond-img-placeholder-2" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
                                             Aucune photo ajoutée pour cette rubrique
                                         </span>
@@ -682,7 +668,7 @@ globalThis.tailwind.config = {
                                     <label for="beyond-editor-2" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
                                         Récit &amp; notes personnelles
                                     </label>
-                                    <textarea id="beyond-editor-2" rows="7" oninput="handleBeyondTextChange(2)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none p-4 text-sm text-zinc-100 leading-relaxed">Expérimentations matérielles, montages ESP32, capteurs et objets connectés artisanaux réalisés pour tester des idées concrètes.</textarea>
+                                    <textarea id="beyond-editor-2" rows="7" oninput="handleBeyondTextChange(2)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Expérimentations matérielles, montages ESP32, capteurs et objets connectés artisanaux réalisés pour tester des idées concrètes. Ajoute ici tes photos de prototypes, schémas et retours d'atelier.</textarea>
                                     <div class="flex items-center justify-between pt-1">
                                         <span id="beyond-status-2" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
                                         <button type="button" onclick="collapseBeyondCard(event, 2)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
@@ -694,7 +680,7 @@ globalThis.tailwind.config = {
                         </div>
                     </div>
                 </article>
-
+                <!-- Au-delà 3 : Guitare & Créativité -->
                 <article id="beyond-card-3" onclick="expandBeyondCard(3)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
                     <div class="relative z-10">
                         <div class="flex items-center justify-between gap-2 mb-4">
@@ -713,7 +699,7 @@ globalThis.tailwind.config = {
                             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                                 <div class="lg:col-span-5 space-y-3">
                                     <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-3" src="" alt="Photo Guitare &amp; Créativité" class="hidden w-full h-full object-cover">
+                                        <img id="beyond-img-3" src alt="Photo Guitare &amp; Créativité" class="hidden w-full h-full object-cover">
                                         <span id="beyond-img-placeholder-3" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
                                             Aucune photo ajoutée pour cette rubrique
                                         </span>
@@ -727,7 +713,7 @@ globalThis.tailwind.config = {
                                     <label for="beyond-editor-3" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
                                         Récit &amp; notes personnelles
                                     </label>
-                                    <textarea id="beyond-editor-3" rows="7" oninput="handleBeyondTextChange(3)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none p-4 text-sm text-zinc-100 leading-relaxed">Guitare, rythme, composition et recherche visuelle inspirée des contrastes, de la lumière et des textures métalliques.</textarea>
+                                    <textarea id="beyond-editor-3" rows="7" oninput="handleBeyondTextChange(3)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Guitare, rythme, composition et recherche visuelle inspirée des contrastes, de la lumière et des textures métalliques. Ajoute ici tes textes, inspirations musicales et photos.</textarea>
                                     <div class="flex items-center justify-between pt-1">
                                         <span id="beyond-status-3" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
                                         <button type="button" onclick="collapseBeyondCard(event, 3)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
@@ -741,8 +727,9 @@ globalThis.tailwind.config = {
                 </article>
             </div>
         </section>
-
-        <!-- 5. BLOG -->
+        <!-- ======================================================================
+             5. SECTION BLOG (CARTES DE TAILLE STRICTEMENT IDENTIQUE)
+             ====================================================================== -->
         <section id="blog" class="mb-28">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
                 <div>
@@ -758,6 +745,7 @@ globalThis.tailwind.config = {
                 </p>
             </div>
             <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                <!-- Article 0 -->
                 <article id="blog-card-0" onclick="expandBlogCard(0)" class="blog-mirror-card blog-uniform-card mirror-card p-6 cursor-pointer group">
                     <div class="relative z-10 flex flex-col h-full justify-between">
                         <div>
@@ -777,7 +765,7 @@ globalThis.tailwind.config = {
                                 Sur le terrain, les coupures réseau ne doivent jamais interrompre la collecte ou l'analyse des données critiques. Avec <strong class="text-white">DomoSo Agri-Watch</strong>, l'inférence et la persistance locale s'exécutent d'abord sur le nœud Edge avant toute synchronisation distante.
                             </p>
                             <div class="pt-2 flex justify-end">
-                                <button type="button" onclick="collapseBlogCard(event, 0)" class="mercury-pill-btn px-5 py-2 text-xs">
+                                <button onclick="collapseBlogCard(event, 0)" class="mercury-pill-btn px-5 py-2 text-xs">
                                     ← Retour
                                 </button>
                             </div>
@@ -788,7 +776,7 @@ globalThis.tailwind.config = {
                         </div>
                     </div>
                 </article>
-
+                <!-- Article 1 -->
                 <article id="blog-card-1" onclick="expandBlogCard(1)" class="blog-mirror-card blog-uniform-card mirror-card p-6 cursor-pointer group">
                     <div class="relative z-10 flex flex-col h-full justify-between">
                         <div>
@@ -808,7 +796,7 @@ globalThis.tailwind.config = {
                                 Une gestion rigoureuse du cycle de vie des équipements évite les pannes non anticipées, clarifie les responsabilités et facilite l'audit matériel quotidien des services.
                             </p>
                             <div class="pt-2 flex justify-end">
-                                <button type="button" onclick="collapseBlogCard(event, 1)" class="mercury-pill-btn px-5 py-2 text-xs">
+                                <button onclick="collapseBlogCard(event, 1)" class="mercury-pill-btn px-5 py-2 text-xs">
                                     ← Retour
                                 </button>
                             </div>
@@ -819,7 +807,7 @@ globalThis.tailwind.config = {
                         </div>
                     </div>
                 </article>
-
+                <!-- Article 2 -->
                 <article id="blog-card-2" onclick="expandBlogCard(2)" class="blog-mirror-card blog-uniform-card mirror-card p-6 cursor-pointer group">
                     <div class="relative z-10 flex flex-col h-full justify-between">
                         <div>
@@ -839,7 +827,7 @@ globalThis.tailwind.config = {
                                 Faire grandir une communauté repose sur la régularité, l'entraide concrète et des formats pratiques où chacun peut passer de la théorie au projet réel.
                             </p>
                             <div class="pt-2 flex justify-end">
-                                <button type="button" onclick="collapseBlogCard(event, 2)" class="mercury-pill-btn px-5 py-2 text-xs">
+                                <button onclick="collapseBlogCard(event, 2)" class="mercury-pill-btn px-5 py-2 text-xs">
                                     ← Retour
                                 </button>
                             </div>
@@ -852,40 +840,22 @@ globalThis.tailwind.config = {
                 </article>
             </div>
         </section>
-
-        <!-- 6. CONTACT -->
-        <section id="prompt-stitch" class="mirror-card p-6 sm:p-10">
-            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="space-y-2 max-w-xl">
-                    <p class="text-xs font-mono-tech uppercase tracking-widest mirror-chrome-text">
-                        Collaboration • Conseil • Communauté
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
-                        Discutons de votre prochain projet
-                    </h2>
-                    <p class="text-sm text-zinc-300 leading-relaxed">
-                        Architecture backend/fullstack, systèmes IoT &amp; Edge AI, interventions techniques ou programmes communautaires à Abidjan et à l'international.
-                    </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="mailto:contact@teya-phoebe.dev" class="mercury-pill-btn px-6 py-3 text-xs sm:text-sm">
-                        Écrire un message
-                    </a>
-                    <a href="#top" class="mirror-card !bg-black/75 px-5 py-3 !rounded-full text-xs sm:text-sm font-medium text-zinc-200 hover:text-white">
-                        <span class="relative z-10">Haut de page ↑</span>
-                    </a>
-                </div>
-            </div>
-        </section>
     </div>
 
+    <a href="{{ contact.whatsapp_link }}" class="fixed bottom-6 right-6 z-50 animate-bounce mercury-pill-btn px-5 py-3 text-xs">
+        WhatsApp
+    </a>
+
+    <!-- ==========================================================================
+         SCRIPTS : REFLET SPÉCULAIRE, ARBRE BINAIRE (0 & 1), POUSSIÈRE & ÉDITION
+         ========================================================================== -->
     <script>
         const rootEl = document.documentElement;
         const allMirrorCards = document.querySelectorAll('.mirror-card');
         let targetSweep = 48;
         let currentSweep = 48;
         let lastMoveTime = Date.now();
-
+        /* 1. Balayage lumineux chrome suivant le curseur */
         window.addEventListener('pointermove', (e) => {
             lastMoveTime = Date.now();
             targetSweep = (e.clientX / Math.max(1, window.innerWidth)) * 100;
@@ -895,7 +865,6 @@ globalThis.tailwind.config = {
                 card.style.setProperty('--card-y', `${e.clientY - rect.top}px`);
             });
         });
-
         function animateChromeSweep() {
             if (Date.now() - lastMoveTime > 2400) {
                 targetSweep = 50 + Math.sin(Date.now() * 0.0012) * 26;
@@ -907,11 +876,10 @@ globalThis.tailwind.config = {
             requestAnimationFrame(animateChromeSweep);
         }
         requestAnimationFrame(animateChromeSweep);
-
+        /* 2. Arbre de croissance tech binaire (racines + tronc + branches en 0 et 1) */
         const treeCanvas = document.getElementById('binary-tree-canvas');
         const treeCtx = treeCanvas.getContext('2d');
         const treeWrapper = document.getElementById('binary-tree-wrapper');
-
         function resizeTreeCanvas() {
             if (!treeWrapper || !treeCanvas) return;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -922,7 +890,6 @@ globalThis.tailwind.config = {
         }
         window.addEventListener('resize', resizeTreeCanvas);
         resizeTreeCanvas();
-
         function drawBit(ctx, bit, x, y, size, alpha, bright) {
             ctx.save();
             ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
@@ -933,7 +900,6 @@ globalThis.tailwind.config = {
             ctx.fillText(bit, x, y);
             ctx.restore();
         }
-
         function drawBinaryCurve(ctx, p0, p1, p2, count, t, amp, freq, baseSize, seed) {
             for (let i = 0; i <= count; i++) {
                 const u = ((i / count) + t * 0.14) % 1;
@@ -955,7 +921,6 @@ globalThis.tailwind.config = {
                 drawBit(ctx, bit, x + nx * waveOffset, y + ny * waveOffset, size, alpha, cosV > 0.35);
             }
         }
-
         function renderBinaryTree(timeMs) {
             if (!treeWrapper || !treeCanvas) return;
             const w = treeWrapper.clientWidth;
@@ -971,8 +936,8 @@ globalThis.tailwind.config = {
             const topY = 34;
             const collarY = h - 94;
             const bottomY = h - 8;
+            // Tronc en double hélice binaire (0 & 1)
             const trunkAmp = isMobile ? 10 : 21;
-
             let stepCount = 0;
             for (let y = topY; y <= collarY; y += 17) {
                 stepCount++;
@@ -998,7 +963,7 @@ globalThis.tailwind.config = {
                 drawBit(treeCtx, bitA, x1, y, Math.round(10 + (cosV + 1) * 1.6), 0.36 + (cosV + 1) * 0.32, cosV > 0.25);
                 drawBit(treeCtx, bitB, x2, y, Math.round(10 + (-cosV + 1) * 1.6), 0.36 + (-cosV + 1) * 0.32, -cosV > 0.25);
             }
-
+            // Racines binaires ramifiées en bas
             const spread = isMobile ? 92 : Math.min(250, w * 0.24);
             const roots = [
                 { endX: trunkX - spread, endY: bottomY - 8, cpX: trunkX - spread * 0.45, cpY: collarY + 18, amp: 7, count: 15, seed: 1.1 },
@@ -1008,9 +973,20 @@ globalThis.tailwind.config = {
                 { endX: trunkX, endY: bottomY + 2, cpX: trunkX + 5, cpY: collarY + 42, amp: 4, count: 10, seed: 6.1 }
             ];
             roots.forEach(r => {
-                drawBinaryCurve(treeCtx, { x: trunkX, y: collarY - 4 }, { x: r.cpX, y: r.cpY }, { x: r.endX, y: r.endY }, r.count, t * 0.85, r.amp, 9, 9, r.seed);
+                drawBinaryCurve(
+                    treeCtx,
+                    { x: trunkX, y: collarY - 4 },
+                    { x: r.cpX, y: r.cpY },
+                    { x: r.endX, y: r.endY },
+                    r.count,
+                    t * 0.85,
+                    r.amp,
+                    9,
+                    9,
+                    r.seed
+                );
             });
-
+            // Branches reliant le tronc aux cartes projets
             const wrapperRect = treeWrapper.getBoundingClientRect();
             const cards = document.querySelectorAll('.project-leaf-card');
             cards.forEach((card, idx) => {
@@ -1032,11 +1008,10 @@ globalThis.tailwind.config = {
             requestAnimationFrame(renderBinaryTree);
         }
         requestAnimationFrame(renderBinaryTree);
-
+        /* 3. Animation de poussière argentée qui se dissipe au clic sur "← Retour" */
         const dustCanvas = document.getElementById('dust-dissipation-canvas');
         const dustCtx = dustCanvas.getContext('2d');
         let dustParticles = [];
-
         function resizeDustCanvas() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             dustCanvas.width = window.innerWidth * dpr;
@@ -1045,7 +1020,6 @@ globalThis.tailwind.config = {
         }
         window.addEventListener('resize', resizeDustCanvas);
         resizeDustCanvas();
-
         function emitSilverDust(element) {
             const rect = element.getBoundingClientRect();
             for (let i = 0; i < 170; i++) {
@@ -1061,7 +1035,6 @@ globalThis.tailwind.config = {
                 });
             }
         }
-
         function animateDust() {
             dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
             for (let i = dustParticles.length - 1; i >= 0; i--) {
@@ -1085,7 +1058,7 @@ globalThis.tailwind.config = {
             requestAnimationFrame(animateDust);
         }
         requestAnimationFrame(animateDust);
-
+        /* 4. Photo du Hero (import local sans filtre) */
         function handleHeroPortraitUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1095,7 +1068,7 @@ globalThis.tailwind.config = {
             };
             reader.readAsDataURL(file);
         }
-
+        /* 5. Ouverture / fermeture sur place des cartes Projets */
         function expandProjectCard(index) {
             const card = document.getElementById(`project-card-${index}`);
             if (!card || card.classList.contains('card-expanded-full')) return;
@@ -1114,7 +1087,6 @@ globalThis.tailwind.config = {
                 card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }, 60);
         }
-
         function collapseProjectCard(event, index) {
             if (event) event.stopPropagation();
             const card = document.getElementById(`project-card-${index}`);
@@ -1125,7 +1097,7 @@ globalThis.tailwind.config = {
             card.querySelector('.project-footer').classList.remove('hidden');
             setTimeout(resizeTreeCanvas, 70);
         }
-
+        /* 6. Ouverture / fermeture + photo + texte éditable pour "Au-delà du code" */
         function expandBeyondCard(index) {
             const card = document.getElementById(`beyond-card-${index}`);
             if (!card || card.classList.contains('card-expanded-full')) return;
@@ -1139,7 +1111,6 @@ globalThis.tailwind.config = {
             card.querySelector('.beyond-expanded-content').classList.remove('hidden');
             card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
-
         function collapseBeyondCard(event, index) {
             if (event) event.stopPropagation();
             const card = document.getElementById(`beyond-card-${index}`);
@@ -1148,7 +1119,6 @@ globalThis.tailwind.config = {
             card.classList.remove('card-expanded-full');
             card.querySelector('.beyond-expanded-content').classList.add('hidden');
         }
-
         function handleBeyondTextChange(index) {
             const editor = document.getElementById(`beyond-editor-${index}`);
             const preview = document.getElementById(`beyond-preview-${index}`);
@@ -1162,7 +1132,6 @@ globalThis.tailwind.config = {
                 if (status) status.textContent = 'Modifié en session';
             }
         }
-
         function handleBeyondPhotoUpload(event, index) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1172,11 +1141,12 @@ globalThis.tailwind.config = {
                 applyBeyondPhoto(index, dataUrl);
                 try {
                     localStorage.setItem(`phi_beyond_img_${index}`, dataUrl);
-                } catch (err) {}
+                } catch (err) {
+                    // Ignorer si quota dépassé pour une image volumineuse
+                }
             };
             reader.readAsDataURL(file);
         }
-
         function applyBeyondPhoto(index, src) {
             const img = document.getElementById(`beyond-img-${index}`);
             const placeholder = document.getElementById(`beyond-img-placeholder-${index}`);
@@ -1185,7 +1155,7 @@ globalThis.tailwind.config = {
             img.classList.remove('hidden');
             if (placeholder) placeholder.classList.add('hidden');
         }
-
+        // Restauration des notes et photos enregistrées localement
         for (let i = 0; i < 4; i++) {
             try {
                 const savedText = localStorage.getItem(`phi_beyond_text_${i}`);
@@ -1199,9 +1169,11 @@ globalThis.tailwind.config = {
                 if (savedImg) {
                     applyBeyondPhoto(i, savedImg);
                 }
-            } catch (err) {}
+            } catch (err) {
+                // Accès stockage indisponible
+            }
         }
-
+        /* 7. Ouverture / fermeture sur place des cartes Blog */
         function expandBlogCard(index) {
             const card = document.getElementById(`blog-card-${index}`);
             if (!card || card.classList.contains('card-expanded-full')) return;
@@ -1216,7 +1188,6 @@ globalThis.tailwind.config = {
             card.querySelector('.blog-full-content').classList.remove('hidden');
             card.querySelector('.blog-footer').classList.add('hidden');
         }
-
         function collapseBlogCard(event, index) {
             if (event) event.stopPropagation();
             const card = document.getElementById(`blog-card-${index}`);
@@ -1227,5 +1198,6 @@ globalThis.tailwind.config = {
             card.querySelector('.blog-footer').classList.remove('hidden');
         }
     </script>
-</body>
-</html>
+
+
+</body></html>
