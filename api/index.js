@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     return '';
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet avec Times New Roman + Arbre binaire (0 & 1)
+  // 2. Génération du HTML Obsidian Mirror complet
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -176,9 +176,16 @@ export default async function handler(req, res) {
       grid-column: 1 / -1 !important;
       z-index: 25;
     }
+    .clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
+  <canvas id="dust-dissipation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
   <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-28">
 
     <!-- 1. STICKY HEADER -->
@@ -235,7 +242,7 @@ export default async function handler(req, res) {
             <div>
               ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
               <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(s.name)}</h3>
-              <p class="text-sm text-zinc-300 mb-6">${esc(s.description || '')}</p>
+              <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
             </div>
             <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-2">
               <span class="font-bold mirror-chrome-text">${priceStr}</span>
@@ -255,6 +262,9 @@ export default async function handler(req, res) {
           </p>
           <h2 class="font-display text-2xl sm:text-4xl font-bold">Projets &amp; Réalisations</h2>
         </div>
+        <p class="text-xs sm:text-sm text-zinc-400">
+          Clique sur une carte pour développer les détails ; clique sur ← Réduire pour refermer avec poussière argentée.
+        </p>
       </div>
       ${projects.length ? `
       <div id="binary-tree-wrapper" class="relative pt-4 pb-24">
@@ -271,19 +281,22 @@ export default async function handler(req, res) {
               <div>
                 <div class="flex justify-between items-center mb-3">
                   <span class="text-xs font-mono-tech px-3 py-1 rounded-full bg-white/10">0${i + 1}</span>
-                  ${techs ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(techs)}</span>` : ''}
+                  ${techs ? `<span class="text-xs font-mono-tech text-zinc-400 truncate max-w-[65%]">${esc(techs)}</span>` : ''}
                 </div>
-                ${cover ? `<img src="${esc(cover)}" alt="${esc(p.title || p.name || '')}" class="w-full h-44 object-cover rounded-xl mb-4 border border-white/10">` : ''}
                 <h3 class="font-display text-xl font-bold mb-2">${esc(p.title || p.name || '')}</h3>
-                <p class="text-sm text-zinc-300 leading-relaxed">${esc(p.description || '')}</p>
+                <p class="project-summary text-sm text-zinc-300 leading-relaxed clamp-3">${esc(p.description || '')}</p>
               </div>
-              <div class="project-expanded-content hidden mt-5 pt-4 border-t border-white/15 flex items-center justify-between gap-3" onclick="event.stopPropagation()">
-                ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir le projet →</a>` : '<span></span>'}
-                <button type="button" onclick="collapseProjectCard(event, ${i})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
+              <div class="project-expanded-content hidden mt-5 pt-4 border-t border-white/15 space-y-4 cursor-default" onclick="event.stopPropagation()">
+                ${cover ? `<img src="${esc(cover)}" alt="${esc(p.title || p.name || '')}" class="w-full h-56 object-cover rounded-xl border border-white/10">` : ''}
+                <p class="text-sm text-zinc-200 leading-relaxed">${esc(p.description || '')}</p>
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir le projet →</a>` : '<span></span>'}
+                  <button type="button" onclick="collapseProjectCard(event, ${i})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
+                </div>
               </div>
               <div class="project-footer pt-4 mt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
-                <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="underline text-white">Découvrir →</a>` : 'Détails'}</span>
-                <span class="mirror-chrome-text">Développer →</span>
+                <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="underline text-white">Lien →</a>` : 'Aperçu'}</span>
+                <span class="mirror-chrome-text font-semibold">Développer →</span>
               </div>
             </article>`;
           }).join('')}
@@ -317,7 +330,7 @@ export default async function handler(req, res) {
             ${exp.period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(exp.period)}</span>` : ''}
             <h3 class="font-display text-xl font-bold mt-1">${esc(exp.job_title || exp.title || '')}</h3>
             ${exp.company ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(exp.company)}</p>` : ''}
-            <p class="text-sm text-zinc-300 leading-relaxed">${esc(exp.description || '')}</p>
+            <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(exp.description || '')}</p>
           </article>
         `).join('')}
         ${educations.map(ed => {
@@ -327,7 +340,7 @@ export default async function handler(req, res) {
             ${period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(period)}</span>` : ''}
             <h3 class="font-display text-xl font-bold mt-1">${esc(ed.degree || ed.title || '')}</h3>
             ${(ed.school || ed.institution) ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(ed.school || ed.institution)}</p>` : ''}
-            <p class="text-sm text-zinc-300 leading-relaxed">${esc(ed.description || '')}</p>
+            <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(ed.description || '')}</p>
           </article>`;
         }).join('')}
       </div>
@@ -337,15 +350,25 @@ export default async function handler(req, res) {
     <section id="blog" class="mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Articles &amp; Blog</h2>
       ${posts.length ? `
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        ${posts.map(post => {
+      <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        ${posts.map((post, idx) => {
           const img = post.featured_image_thumb || post.featured_image || '';
           return `
-          <article class="mirror-card p-6 flex flex-col justify-between">
+          <article id="blog-card-${idx}" onclick="expandBlogCard(${idx})" class="blog-mirror-card mirror-card p-6 flex flex-col justify-between cursor-pointer">
             <div>
-              ${img ? `<img src="${esc(img)}" alt="${esc(post.featured_image_alt || post.title || '')}" class="w-full h-36 object-cover rounded-xl mb-4 border border-white/10">` : ''}
               <h3 class="font-display text-lg font-bold mb-2">${esc(post.title || '')}</h3>
-              <p class="text-sm text-zinc-300 leading-relaxed">${esc(post.excerpt || '')}</p>
+              <p class="blog-excerpt text-sm text-zinc-300 leading-relaxed clamp-3">${esc(post.excerpt || '')}</p>
+            </div>
+            <div class="blog-full-content hidden mt-4 pt-4 border-t border-white/15 space-y-3 cursor-default" onclick="event.stopPropagation()">
+              ${img ? `<img src="${esc(img)}" alt="${esc(post.featured_image_alt || post.title || '')}" class="w-full h-44 object-cover rounded-xl border border-white/10">` : ''}
+              <p class="text-sm text-zinc-200 leading-relaxed">${esc(post.excerpt || '')}</p>
+              <div class="flex justify-end">
+                <button type="button" onclick="collapseBlogCard(event, ${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
+              </div>
+            </div>
+            <div class="blog-footer pt-4 mt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+              <span>Article</span>
+              <span class="mirror-chrome-text font-semibold">Lire →</span>
             </div>
           </article>`;
         }).join('')}
@@ -382,7 +405,7 @@ export default async function handler(req, res) {
     <span>WhatsApp</span>
   </a>` : ''}
 
-  <!-- SCRIPT VIVANT : ARBRE BINAIRE (0 & 1) + FORMULAIRE + BEACON AUDIENCE IVOIRE.PRO -->
+  <!-- SCRIPT VIVANT : ARBRE BINAIRE (0 & 1) + POUSSIÈRE ARGENTÉE + FORMULAIRE + BEACON -->
   <script>
     const treeCanvas = document.getElementById('binary-tree-canvas');
     const treeCtx = treeCanvas ? treeCanvas.getContext('2d') : null;
@@ -511,6 +534,64 @@ export default async function handler(req, res) {
     }
     requestAnimationFrame(renderBinaryTree);
 
+    // Poussière argentée au clic sur Réduire
+    const dustCanvas = document.getElementById('dust-dissipation-canvas');
+    const dustCtx = dustCanvas ? dustCanvas.getContext('2d') : null;
+    let dustParticles = [];
+
+    function resizeDustCanvas() {
+      if (!dustCanvas || !dustCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dustCanvas.width = window.innerWidth * dpr;
+      dustCanvas.height = window.innerHeight * dpr;
+      dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeDustCanvas);
+    resizeDustCanvas();
+
+    function emitSilverDust(element) {
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      for (let i = 0; i < 150; i++) {
+        dustParticles.push({
+          x: rect.left + Math.random() * rect.width,
+          y: rect.top + Math.random() * rect.height,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: -0.6 - Math.random() * 2.6,
+          size: 1 + Math.random() * 2.2,
+          alpha: 0.8 + Math.random() * 0.2,
+          decay: 0.015 + Math.random() * 0.015,
+          bright: i % 3 === 0
+        });
+      }
+    }
+
+    function animateDust() {
+      if (dustCtx) {
+        dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = dustParticles.length - 1; i >= 0; i--) {
+          const p = dustParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.98;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            dustParticles.splice(i, 1);
+            continue;
+          }
+          dustCtx.save();
+          dustCtx.globalAlpha = Math.max(0, p.alpha);
+          dustCtx.fillStyle = p.bright ? '#FFFFFF' : '#CBD5E1';
+          dustCtx.beginPath();
+          dustCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          dustCtx.fill();
+          dustCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateDust);
+    }
+    requestAnimationFrame(animateDust);
+
     function expandProjectCard(index) {
       const card = document.getElementById(\`project-card-\${index}\`);
       if (!card) return;
@@ -519,15 +600,19 @@ export default async function handler(req, res) {
         other.classList.remove('card-expanded-full', '!md:mt-0');
         const exp = other.querySelector('.project-expanded-content');
         const foot = other.querySelector('.project-footer');
+        const sum = other.querySelector('.project-summary');
         if (exp) exp.classList.add('hidden');
         if (foot) foot.classList.remove('hidden');
+        if (sum) sum.classList.remove('hidden');
       });
       if (!isExpanded) {
         card.classList.add('card-expanded-full', '!md:mt-0');
         const exp = card.querySelector('.project-expanded-content');
         const foot = card.querySelector('.project-footer');
+        const sum = card.querySelector('.project-summary');
         if (exp) exp.classList.remove('hidden');
         if (foot) foot.classList.add('hidden');
+        if (sum) sum.classList.add('hidden');
       }
       setTimeout(resizeTreeCanvas, 60);
     }
@@ -536,12 +621,53 @@ export default async function handler(req, res) {
       if (event) event.stopPropagation();
       const card = document.getElementById(\`project-card-\${index}\`);
       if (!card) return;
+      emitSilverDust(card);
       card.classList.remove('card-expanded-full', '!md:mt-0');
       const exp = card.querySelector('.project-expanded-content');
       const foot = card.querySelector('.project-footer');
+      const sum = card.querySelector('.project-summary');
       if (exp) exp.classList.add('hidden');
       if (foot) foot.classList.remove('hidden');
+      if (sum) sum.classList.remove('hidden');
       setTimeout(resizeTreeCanvas, 60);
+    }
+
+    function expandBlogCard(index) {
+      const card = document.getElementById(\`blog-card-\${index}\`);
+      if (!card) return;
+      const isExpanded = card.classList.contains('card-expanded-full');
+      document.querySelectorAll('.blog-mirror-card').forEach((other) => {
+        other.classList.remove('card-expanded-full');
+        const full = other.querySelector('.blog-full-content');
+        const foot = other.querySelector('.blog-footer');
+        const exc = other.querySelector('.blog-excerpt');
+        if (full) full.classList.add('hidden');
+        if (foot) foot.classList.remove('hidden');
+        if (exc) exc.classList.remove('hidden');
+      });
+      if (!isExpanded) {
+        card.classList.add('card-expanded-full');
+        const full = card.querySelector('.blog-full-content');
+        const foot = card.querySelector('.blog-footer');
+        const exc = card.querySelector('.blog-excerpt');
+        if (full) full.classList.remove('hidden');
+        if (foot) foot.classList.add('hidden');
+        if (exc) exc.classList.add('hidden');
+      }
+    }
+
+    function collapseBlogCard(event, index) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(\`blog-card-\${index}\`);
+      if (!card) return;
+      emitSilverDust(card);
+      card.classList.remove('card-expanded-full');
+      const full = card.querySelector('.blog-full-content');
+      const foot = card.querySelector('.blog-footer');
+      const exc = card.querySelector('.blog-excerpt');
+      if (full) full.classList.add('hidden');
+      if (foot) foot.classList.remove('hidden');
+      if (exc) exc.classList.remove('hidden');
     }
 
     navigator.sendBeacon(
