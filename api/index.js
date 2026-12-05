@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     return '';
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman + Footer)
+  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman)
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -284,45 +284,12 @@ export default async function handler(req, res) {
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
-
-    }
-      body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-obsidian);
-      color: #FFFFFF;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(ellipse 85% 45% at 50% -6%, rgba(255, 255, 255, 0.08) 0%, transparent 72%),
-        radial-gradient(circle at 84% 20%, rgba(226, 232, 240, 0.07) 0%, transparent 48%);
-    }
-    .font-display {
-      font-family: Georgia, 'Times New Roman', serif;
-      letter-spacing: -0.02em;
-    }
-    .mirror-input {
-      width: 100%;
-      padding: 0.875rem 1.125rem;
-      border-radius: 1rem;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      font-size: 0.875rem;
-      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .mirror-input::placeholder {
-      color: #71717A;
-    }
-    .mirror-input:focus {
-      outline: none;
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(226, 232, 240, 0.55);
-      box-shadow: 0 0 0 3px rgba(226, 232, 240, 0.08);
     }
   </style>
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
   <canvas id="dust-dissipation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-  <div id="top" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-20">
+  <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-28">
 
     <!-- 1. STICKY HEADER -->
     <header class="sticky top-4 z-40 flex items-center justify-between px-6 py-3 mb-14 rounded-full mirror-card !bg-black/85 backdrop-blur-xl">
@@ -518,110 +485,29 @@ export default async function handler(req, res) {
     </section>
 
     <!-- 8. CONTACT & RÉSEAUX SOCIAUX -->
-    <section id="contact" class="mirror-card p-7 sm:p-10 max-w-3xl mx-auto mb-24">
+    <section id="contact" class="mirror-card p-8 max-w-2xl mx-auto">
       <div class="relative z-10">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-white/10">
-          <div>
-            <p class="text-[11px] font-mono-tech uppercase tracking-[0.2em] text-zinc-400 mb-2">
-              Contact direct
-            </p>
-            <h2 class="font-display italic text-3xl sm:text-4xl font-bold mirror-chrome-text">
-              Démarrer un projet
-            </h2>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-300">
-            ${email ? `<a href="mailto:${esc(email)}" class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/30 hover:text-white transition-colors">${esc(email)}</a>` : ''}
-            ${phone ? `<a href="tel:${esc(phone)}" class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-white/30 hover:text-white transition-colors">${esc(phone)}</a>` : ''}
-          </div>
-        </div>
-
-        <p class="text-sm text-zinc-400 leading-relaxed mb-7">
-          Votre demande arrive directement dans mon espace professionnel Ivoire.pro${whatsappLink ? ` — vous pouvez aussi écrire directement sur <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="text-white underline underline-offset-4 hover:text-zinc-200">WhatsApp</a>` : ''}.
+        <h2 class="font-display text-2xl font-bold mb-2">Démarrer un projet</h2>
+        <p class="text-sm text-zinc-400 mb-4">
+          Votre demande arrive directement dans mon espace professionnel Ivoire.pro${whatsappLink ? ` ou via <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="text-white underline">WhatsApp</a>` : ''}.
         </p>
-
-        <form id="ivoire-contact-form" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input type="text" name="name" placeholder="Votre nom complet *" required class="mirror-input">
-            <input type="tel" name="phone" placeholder="WhatsApp / Téléphone *" required class="mirror-input">
-          </div>
-          <input type="email" name="email" placeholder="Votre email (optionnel)" class="mirror-input">
-          <textarea name="message" rows="4" placeholder="Décrivez votre besoin, vos délais ou votre idée *" required class="mirror-input resize-y"></textarea>
-          <div class="pt-2">
-            <button type="submit" class="mercury-pill-btn w-full py-3.5 text-sm tracking-wide">
-              Envoyer la demande
-            </button>
-          </div>
-          <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden pt-1"></p>
-        </form>
-
-        ${Object.entries(socials).filter(([, u]) => Boolean(u)).length ? `
-        <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <span class="text-[11px] font-mono-tech uppercase tracking-widest text-zinc-500">Réseaux</span>
-          <div class="flex flex-wrap gap-3">
-            ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
-              <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="text-xs text-zinc-300 hover:text-white capitalize px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 transition-colors">
-                ${esc(net)} ↗
-              </a>
-            `).join('')}
-          </div>
-        </div>` : ''}
-      </div>
-    </section>
-
-    <!-- 9. FOOTER -->
-    <footer class="mirror-card px-7 sm:px-9 py-8">
-      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/10">
-        <div>
-          <div class="flex items-center gap-3">
-            <span class="font-display italic text-xl font-bold mirror-chrome-text">${esc(fullName)}</span>
-            ${locationLabel ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(locationLabel)}</span>` : ''}
-          </div>
-          ${headline ? `<p class="text-xs text-zinc-400 mt-1">${esc(headline)}</p>` : ''}
-        </div>
-
-        <nav class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-zinc-400">
-          <a href="#services" class="hover:text-white transition-colors">Services</a>
-          <a href="#projets" class="hover:text-white transition-colors">Projets</a>
-          <a href="#competences" class="hover:text-white transition-colors">Compétences</a>
-          <a href="#parcours" class="hover:text-white transition-colors">Parcours</a>
-          <a href="#blog" class="hover:text-white transition-colors">Blog</a>
-          <a href="#top" class="text-white hover:underline underline-offset-4">Haut ↑</a>
-        </nav>
-      </div>
-
-      <div class="relative z-10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono-tech text-zinc-500">
-        <span>© ${new Date().getFullYear()} ${esc(fullName)}</span>
-        <span>${email ? esc(email) : 'Ivoire.pro'}</span>
-      </div>
-    </footer>
-
-    <!-- 9. FOOTER -->
-    <footer class="mirror-card px-6 sm:px-8 py-6">
-      <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="space-y-1">
-          <div class="flex items-center gap-3">
-            <span class="font-display font-bold text-base mirror-chrome-text">${esc(fullName)}</span>
-            ${locationLabel ? `<span class="text-xs font-mono-tech text-zinc-400">• ${esc(locationLabel)}</span>` : ''}
-          </div>
-          ${headline ? `<p class="text-xs text-zinc-400 italic">${esc(headline)}</p>` : ''}
-        </div>
-        <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
-          <a href="#services" class="hover:text-white">Services</a>
-          <a href="#projets" class="hover:text-white">Projets</a>
-          <a href="#competences" class="hover:text-white">Compétences</a>
-          <a href="#parcours" class="hover:text-white">Parcours</a>
-          <a href="#blog" class="hover:text-white">Blog</a>
+        <div class="flex flex-wrap gap-4 text-xs text-zinc-300 mb-6">
+          ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
+          ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
           ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
             <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
           `).join('')}
-          <a href="#top" class="mercury-pill-btn px-3.5 py-1.5 text-xs">↑ Haut</a>
         </div>
+        <form id="ivoire-contact-form" class="space-y-4">
+          <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <input type="tel" name="phone" placeholder="Votre numéro WhatsApp / Téléphone *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <input type="email" name="email" placeholder="Votre email (optionnel)" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <textarea name="message" rows="4" placeholder="Décrivez votre besoin *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
+          <button type="submit" class="mercury-pill-btn w-full py-3.5 text-sm">Envoyer la demande</button>
+          <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
+        </form>
       </div>
-      <div class="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono-tech text-zinc-500">
-        <span>© ${new Date().getFullYear()} ${esc(fullName)}</span>
-        <span>${email ? esc(email) : 'Ivoire.pro'}</span>
-      </div>
-    </footer>
+    </section>
   </div>
 
   <!-- WIDGET WHATSAPP FLOTTANT -->
