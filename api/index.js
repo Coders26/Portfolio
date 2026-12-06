@@ -104,7 +104,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // Fallback : chercher n'importe quelle propriété numérique entre 1 et 100 (hors id/order)
     if (rawVal === null && sk && typeof sk === 'object') {
       for (const [k, v] of Object.entries(sk)) {
         if (['id', 'order', 'sort_order', 'position', 'user_id'].includes(k)) continue;
@@ -491,10 +490,9 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 4. COMPÉTENCES — ÉCHELLE VERTICALE CENTRÉE -->
+    <!-- 4. COMPÉTENCES — TITRE À GAUCHE + ÉCHELLE VERTICALE CENTRÉE -->
     <section id="competences" class="mb-24">
-      <div class="text-center mb-12">
-        <p class="text-xs uppercase tracking-widest font-mono-tech mirror-chrome-text mb-1">Échelle de maîtrise</p>
+      <div class="mb-10">
         <h2 class="font-display text-2xl sm:text-4xl font-bold">Compétences</h2>
       </div>
 
@@ -543,7 +541,7 @@ export default async function handler(req, res) {
             </div>
           </div>`;
         }).join('')}
-      </div>` : `<p class="text-center text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
+      </div>` : `<p class="text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
     </section>
 
     <!-- 5. PARCOURS EXPÉRIENCES & FORMATIONS -->
@@ -604,121 +602,142 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucun article publié pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 7. SERVICES & DEMARRER UN PROJET (TOUT EN BAS APRÈS PARCOURS / BLOG) -->
-    <section id="services" class="mb-20 space-y-10">
-      <div class="mirror-card p-7 sm:p-9">
-        <div class="relative z-10 space-y-3">
-          <p class="text-xs uppercase tracking-widest font-mono-tech mirror-chrome-text">Le ΦCrafts Lab • Services</p>
-          <h2 class="font-display text-2xl sm:text-4xl font-bold">
-            Le main and manus, ici l'esprit c'est vous, les mains c'est moi votre (craftswoman)
-          </h2>
-          <p class="text-sm text-zinc-300 max-w-2xl">
-            Sélectionnez un service pour prendre un rendez-vous ou choisissez <strong>Autre service</strong> pour décrire votre besoin sur mesure.
-          </p>
-        </div>
-      </div>
-
-      <!-- Liste des services + Autre service -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        ${services.map((s, idx) => {
-          const sName = String(s.name || `Service ${idx + 1}`);
-          return `
-          <article class="mirror-card p-6 flex flex-col justify-between">
-            <div class="relative z-10">
-              ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
-              <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(sName)}</h3>
-              <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
-            </div>
-            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
-              <span class="text-xs font-mono-tech mirror-chrome-text">tarif sur mesure</span>
-              <button type="button" onclick="selectServiceForRdv(${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">
-                Prendre RDV →
-              </button>
-            </div>
-          </article>`;
-        }).join('')}
-
-        <!-- Carte dédiée : Autre service -->
-        <article class="mirror-card p-6 flex flex-col justify-between border-dashed">
-          <div class="relative z-10">
-            <span class="text-xs font-mono-tech text-zinc-400">Sur mesure</span>
-            <h3 class="font-display text-xl font-bold mt-1 mb-3">Autre service</h3>
-            <p class="text-sm text-zinc-300 mb-6">
-              Vous avez une idée spécifique, un prototype, une architecture ou un accompagnement particulier ? Décrivez tout ici.
+    <!-- 7. SERVICES & DEMARRER UN PROJET (TOUT EN BAS APRÈS PARCOURS & BLOG) -->
+    <section id="services" class="mb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Colonne gauche : Présentation, Services cliquables & Canaux directs -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="space-y-2">
+            <h2 class="font-display text-3xl sm:text-5xl font-bold leading-[1.08]">
+              Le ΦCrafts Lab • <span class="mirror-chrome-text">Services</span>
+            </h2>
+            <p class="text-xs sm:text-sm italic text-zinc-400 leading-relaxed">
+              Le main and manus, ici l'esprit c'est vous, les mains c'est moi votre (craftswoman)
             </p>
           </div>
-          <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
-            <span class="text-xs font-mono-tech mirror-chrome-text">tarif sur mesure</span>
-            <button type="button" onclick="selectCustomService()" class="mercury-pill-btn px-4 py-1.5 text-xs">
-              Demander ce service →
+
+          <p class="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 pt-1">
+            Choisir un service pour un RDV ou « Autre service »
+          </p>
+
+          <div class="space-y-3">
+            ${services.map((s, idx) => {
+              const sName = String(s.name || `Service ${idx + 1}`);
+              return `
+              <button type="button" onclick="selectServiceForRdv(${idx})" class="w-full text-left mirror-card p-4 flex items-center justify-between gap-3 group">
+                <div class="relative z-10">
+                  <p class="font-display font-bold text-base text-white group-hover:underline">${esc(sName)}</p>
+                  ${s.description ? `<p class="text-xs text-zinc-400 clamp-3 mt-0.5">${esc(s.description)}</p>` : ''}
+                  <span class="inline-block text-[11px] font-mono-tech mirror-chrome-text mt-1.5">tarif sur mesure</span>
+                </div>
+                <span class="relative z-10 text-xs font-mono-tech shrink-0 mirror-chrome-text">RDV →</span>
+              </button>`;
+            }).join('')}
+
+            <button type="button" onclick="selectCustomService()" class="w-full text-left mirror-card p-4 flex items-center justify-between gap-3 group">
+              <div class="relative z-10">
+                <p class="font-display font-bold text-base text-white group-hover:underline">Autre service</p>
+                <p class="text-xs text-zinc-400 mt-0.5">Demande sur mesure avec messages et précisions additionnelles.</p>
+                <span class="inline-block text-[11px] font-mono-tech mirror-chrome-text mt-1.5">tarif sur mesure</span>
+              </div>
+              <span class="relative z-10 text-xs font-mono-tech shrink-0 mirror-chrome-text">Sur mesure →</span>
             </button>
           </div>
-        </article>
-      </div>
 
-      <!-- Formulaire de RDV / Demande + Choix du canal (Mail / WhatsApp / Bot Telegram) -->
-      <div id="rdv-atelier" class="mirror-card p-7 sm:p-9 max-w-3xl mx-auto">
-        <div class="relative z-10 space-y-5">
-          <div>
-            <h3 class="font-display text-2xl font-bold">Prendre un RDV ou demander un service</h3>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-              Renseignez vos informations et vos messages, puis choisissez comment envoyer : par <strong>Mail</strong>, sur <strong>WhatsApp</strong> ou via le <strong>Bot Telegram</strong>.
-            </p>
+          <!-- Canaux directs -->
+          <div class="pt-3 space-y-3 text-xs text-zinc-300">
+            ${email ? `
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center font-mono-tech">@</span>
+              <div>
+                <p class="text-[10px] font-mono-tech uppercase text-zinc-500">Email</p>
+                <a href="mailto:${esc(email)}" class="text-sm text-white underline">${esc(email)}</a>
+              </div>
+            </div>` : ''}
+            ${phone ? `
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center font-mono-tech">#</span>
+              <div>
+                <p class="text-[10px] font-mono-tech uppercase text-zinc-500">Téléphone / WhatsApp</p>
+                <a href="tel:${esc(phone)}" class="text-sm text-white underline">${esc(phone)}</a>
+              </div>
+            </div>` : ''}
+            ${locationLabel ? `
+            <div class="mirror-card px-4 py-3 !rounded-2xl flex items-center gap-3">
+              <span class="relative z-10 w-8 h-8 rounded-full border border-white/15 flex items-center justify-center font-mono-tech">◎</span>
+              <div class="relative z-10">
+                <p class="text-[10px] font-mono-tech uppercase text-zinc-500">Basée à</p>
+                <p class="text-sm text-white">${esc(locationLabel)}</p>
+              </div>
+            </div>` : ''}
+            ${Object.entries(socials).filter(([, u]) => Boolean(u)).length ? `
+            <div class="flex flex-wrap gap-3 pt-1">
+              ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
+                <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
+              `).join('')}
+            </div>` : ''}
           </div>
+        </div>
 
-          <div class="flex flex-wrap gap-4 text-xs text-zinc-300">
-            ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
-            ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
-            ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
-              <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
-            `).join('')}
-          </div>
-
-          <form id="service-request-form" class="space-y-4">
+        <!-- Colonne droite : Formulaire RDV / Autre service + Choix Mail / WhatsApp / Bot Telegram -->
+        <div id="rdv-atelier" class="lg:col-span-7 mirror-card p-6 sm:p-8">
+          <form id="service-request-form" class="relative z-10 space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-mono-tech text-zinc-400 mb-1.5">Service choisi *</label>
-                <select id="service-choice-select" name="service_choice" onchange="handleServiceChoiceChange()" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
-                  ${services.map((s, idx) => `<option value="${esc(String(s.name || `Service ${idx + 1}`))}" data-mode="rdv">RDV — ${esc(String(s.name || `Service ${idx + 1}`))}</option>`).join('')}
-                  <option value="Autre service" data-mode="custom">Autre service (sur mesure)</option>
+                <label class="block text-[11px] font-mono-tech uppercase text-zinc-400 mb-1.5">Service *</label>
+                <select id="service-choice-select" name="service_choice" onchange="handleServiceChoiceChange()" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+                  ${services.map((s, idx) => `<option value="${esc(String(s.name || `Service ${idx + 1}`))}">RDV — ${esc(String(s.name || `Service ${idx + 1}`))}</option>`).join('')}
+                  <option value="Autre service">Autre service</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-mono-tech text-zinc-400 mb-1.5">Créneau / Date souhaitée (RDV)</label>
-                <input type="text" name="slot" placeholder="Ex. Mardi 15h ou semaine prochaine" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+                <label class="block text-[11px] font-mono-tech uppercase text-zinc-400 mb-1.5">Créneau RDV (Optionnel)</label>
+                <input type="text" name="slot" placeholder="Ex. Mardi 15h" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
               </div>
             </div>
 
-            <div id="custom-service-fields" class="hidden p-4 rounded-2xl bg-white/[0.03] border border-white/15 space-y-4">
-              <p class="text-xs font-mono-tech mirror-chrome-text">Détails supplémentaires pour « Autre service »</p>
-              <input type="text" name="custom_title" placeholder="Titre / nature de votre autre service *" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
-              <textarea name="extra_messages" rows="3" placeholder="Ajoutez tous les messages, précisions, liens ou contraintes à transmettre..." class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white"></textarea>
+            <div id="custom-service-fields" class="hidden p-4 rounded-2xl bg-white/[0.03] border border-white/15 space-y-3">
+              <p class="text-xs font-mono-tech mirror-chrome-text">Précisions pour « Autre service »</p>
+              <input type="text" name="custom_title" placeholder="Intitulé de votre autre service *" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+              <textarea name="extra_messages" rows="3" placeholder="Messages complémentaires, liens, détails techniques..." class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
-              <input type="tel" name="phone" placeholder="Téléphone / WhatsApp *" required class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
-              <input type="email" name="email" placeholder="Votre email" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] font-mono-tech uppercase text-zinc-400 mb-1.5">Nom complet *</label>
+                <input type="text" name="name" placeholder="Votre nom *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-mono-tech uppercase text-zinc-400 mb-1.5">Téléphone / WhatsApp *</label>
+                <input type="tel" name="phone" placeholder="+225..." required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+              </div>
             </div>
 
-            <textarea name="message" rows="4" placeholder="Votre message / description du projet ou du RDV *" required class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white"></textarea>
+            <div>
+              <label class="block text-[11px] font-mono-tech uppercase text-zinc-400 mb-1.5">Email (Optionnel)</label>
+              <input type="email" name="email" placeholder="vous@exemple.com" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+            </div>
 
-            <!-- Boutons d'envoi : Mail / WhatsApp / Bot Telegram -->
+            <div>
+              <label class="block text-[11px] font-mono-tech uppercase text-zinc-400 mb-1.5">Message *</label>
+              <textarea name="message" rows="4" placeholder="Décrivez votre besoin ou votre demande de RDV..." required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
+            </div>
+
             <div class="pt-2 space-y-3">
-              <p class="text-xs font-mono-tech text-zinc-400">Choisissez votre canal d'envoi :</p>
+              <p class="text-xs text-zinc-400">Envoyer directement via :</p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <button type="button" onclick="sendViaChannel('email')" class="mirror-card py-3 px-4 text-xs sm:text-sm font-semibold hover:bg-white/10">
-                  <span class="relative z-10">Envoyer par Mail ↗</span>
+                <button type="button" onclick="sendViaChannel('email')" class="mirror-card py-3 px-4 text-xs font-semibold hover:bg-white/10">
+                  <span class="relative z-10">Par Mail ↗</span>
                 </button>
-                <button type="button" onclick="sendViaChannel('whatsapp')" class="mercury-pill-btn py-3 px-4 text-xs sm:text-sm">
-                  Continuer sur WhatsApp ↗
+                <button type="button" onclick="sendViaChannel('whatsapp')" class="mercury-pill-btn py-3 px-4 text-xs">
+                  WhatsApp ↗
                 </button>
-                <button type="button" onclick="sendViaChannel('telegram')" class="mirror-card py-3 px-4 text-xs sm:text-sm font-semibold hover:bg-white/10">
-                  <span class="relative z-10">Continuer sur Telegram (Bot) ↗</span>
+                <button type="button" onclick="sendViaChannel('telegram')" class="mirror-card py-3 px-4 text-xs font-semibold hover:bg-white/10">
+                  <span class="relative z-10">Bot Telegram ↗</span>
                 </button>
               </div>
-              <button type="submit" class="w-full py-2.5 text-xs font-mono-tech underline text-zinc-400 hover:text-white">
-                Enregistrer aussi directement sur Ivoire.pro
+              <button type="submit" class="w-full py-2 text-xs font-mono-tech underline text-zinc-400 hover:text-white">
+                Enregistrer aussi sur Ivoire.pro
               </button>
             </div>
             <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
