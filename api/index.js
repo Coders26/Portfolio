@@ -731,7 +731,7 @@ export default async function handler(req, res) {
                   WhatsApp ↗
                 </button>
                 <button type="button" onclick="sendViaChannel('telegram')" class="mirror-card py-3 px-4 text-xs font-semibold hover:bg-white/10">
-                  <span class="relative z-10">Bot Telegram ↗</span>
+                  <span class="relative z-10">Telegram ↗</span>
                 </button>
               </div>
               <button type="submit" class="w-full py-2 text-xs font-mono-tech underline text-zinc-400 hover:text-white">
