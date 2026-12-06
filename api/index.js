@@ -79,6 +79,18 @@ export default async function handler(req, res) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+  const stripHtml = (v) => String(v ?? '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#039;/gi, "'")
+    .trim();
+
   // Extraction robuste de la valeur réelle du niveau depuis Ivoire.pro (90, 80, 60, etc.)
   const extractSkillData = (sk) => {
     if (typeof sk === 'string') {
@@ -580,15 +592,17 @@ export default async function handler(req, res) {
       <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         ${posts.map((post, idx) => {
           const img = post.featured_image_thumb || post.featured_image || '';
+          const rawFull = stripHtml(post.content || post.body || post.description || post.excerpt || '');
+          const rawExcerpt = stripHtml(post.excerpt || rawFull);
           return `
           <article id="blog-card-${idx}" onclick="expandBlogCard(${idx})" class="blog-mirror-card mirror-card p-6 flex flex-col justify-between cursor-pointer">
             <div class="relative z-10">
               <h3 class="font-display text-lg font-bold mb-2">${esc(post.title || '')}</h3>
-              <p class="blog-excerpt text-sm text-zinc-300 leading-relaxed clamp-3">${esc(post.excerpt || '')}</p>
+              <p class="blog-excerpt text-sm text-zinc-300 leading-relaxed clamp-3">${esc(rawExcerpt)}</p>
             </div>
             <div class="blog-full-content hidden relative z-10 mt-4 pt-4 border-t border-white/15 space-y-3 cursor-default" onclick="event.stopPropagation()">
               ${img ? `<img src="${esc(img)}" alt="" class="w-full h-44 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
-              <p class="text-sm text-zinc-200 leading-relaxed">${esc(post.excerpt || '')}</p>
+              <p class="text-sm text-zinc-200 leading-relaxed whitespace-pre-line">${esc(rawFull)}</p>
               <div class="flex justify-end">
                 <button type="button" onclick="collapseBlogCard(event, ${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
               </div>
