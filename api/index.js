@@ -57,9 +57,21 @@ export default async function handler(req, res) {
   const experiences = Array.isArray(expData) ? expData : [];
   const educations = Array.isArray(eduData) ? eduData : [];
 
-  const posts = Array.isArray(postsData?.data || postsData)
+  const postsList = Array.isArray(postsData?.data || postsData)
     ? (postsData?.data || postsData)
     : [];
+
+  // La liste /posts ne renvoie que l'extrait : on va chercher le contenu
+  // complet de chaque article via /posts/{slug}.
+  const posts = await Promise.all(
+    postsList.map(async (post) => {
+      if (!post?.slug) return post;
+      const detail = await fetchEndpoint(`/posts/${post.slug}`);
+      const full = detail?.post || detail?.data || detail;
+      if (!full) return post;
+      return { ...post, ...full };
+    })
+  );
 
   const fullName = profile.full_name || '';
   const headline = profile.headline || '';
