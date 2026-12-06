@@ -737,7 +737,6 @@ export default async function handler(req, res) {
                 </button>
               </div>
               <button type="submit" class="w-full py-2 text-xs font-mono-tech underline text-zinc-400 hover:text-white">
-                Enregistrer aussi sur Ivoire.pro
               </button>
             </div>
             <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
