@@ -160,12 +160,7 @@ export default async function handler(req, res) {
     return '';
   };
 
-  const parsePercent = (lvl) => {
-    const m = String(lvl ?? '').match(/(\d{1,3})\s*%/);
-    if (!m) return null;
-    return Math.max(0, Math.min(100, Number(m[1])));
-  };
-
+  // Regroupement des compétences par catégorie pour l'échelle verticale neurones/billes
   const groupedSkillsMap = new Map();
   skills.forEach((sk) => {
     const cat = sk.category || 'Général';
@@ -377,29 +372,6 @@ export default async function handler(req, res) {
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    /* Échelle verticale statique au centre avec billes */
-    .static-vertical-scale {
-      position: relative;
-    }
-    .static-vertical-axis {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 2px;
-      transform: translateX(-50%);
-      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(226,232,240,0.45), rgba(255,255,255,0.18));
-      pointer-events: none;
-    }
-    .static-scale-bead {
-      width: 11px;
-      height: 11px;
-      border-radius: 9999px;
-      background: #E2E8F0;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
@@ -500,93 +472,64 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 4. COMPÉTENCES : ÉCHELLE VERTICALE FIXE AVEC BILLES PAR CATÉGORIE -->
-    <section id="competences" class="mb-24">
+    <!-- 4. COMPÉTENCES : ÉCHELLE CHRONOLOGIQUE-VERTICALE NEURONES / BILLES -->
+    <section id="competences" class="relative mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-10">Compétences</h2>
       ${skillGroups.length ? `
-      <div class="static-vertical-scale py-4">
-        <div class="hidden md:block static-vertical-axis"></div>
-        <div class="space-y-8">
+      <div id="skills-neural-wrapper" class="relative py-6">
+        <canvas id="skills-neural-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <div class="relative z-10 space-y-10">
           ${skillGroups.map((grp) => {
             const isLeft = grp.side === 'left';
             return `
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-              <div class="${isLeft ? 'md:col-span-5 md:col-start-1' : 'hidden md:block md:col-span-5'}">
+              <div class="${isLeft ? 'md:col-span-5 md:col-start-1 md:text-right' : 'hidden md:block md:col-span-5'}">
                 ${isLeft ? `
-                <div class="mirror-card p-5">
-                  <div class="relative z-10 space-y-3">
-                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text">${esc(grp.category)}</p>
-                    <div class="space-y-2.5">
-                      ${grp.items.map((sk) => {
-                        const pct = parsePercent(sk.level);
-                        return `
-                        <div>
-                          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                            <span class="text-white font-medium">${esc(sk.name)}</span>
-                            ${sk.level ? `<span class="text-zinc-400 font-mono-tech text-xs">${esc(sk.level)}</span>` : ''}
-                          </div>
-                          ${pct !== null ? `
-                          <div class="w-full h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden">
-                            <div class="h-full rounded-full bg-gradient-to-r from-zinc-400 via-slate-200 to-white" style="width: ${pct}%"></div>
-                          </div>` : ''}
-                        </div>`;
-                      }).join('')}
+                <div class="mirror-card p-5 inline-block w-full text-left md:text-right">
+                  <div class="relative z-10">
+                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text mb-3">${esc(grp.category)}</p>
+                    <div class="flex flex-wrap gap-2 md:justify-end">
+                      ${grp.items.map((sk) => `
+                        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs sm:text-sm text-white">
+                          ${esc(sk.name)}${sk.level ? ` <span class="text-zinc-400 font-mono-tech text-[11px]">• ${esc(sk.level)}</span>` : ''}
+                        </span>
+                      `).join('')}
                     </div>
                   </div>
                 </div>` : ''}
               </div>
 
               <div class="hidden md:flex md:col-span-2 justify-center items-center">
-                <span class="static-scale-bead"></span>
+                <span class="w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.85)] border border-zinc-300"></span>
               </div>
 
-              <div class="${!isLeft ? 'md:col-span-5 md:col-start-8' : 'hidden md:block md:col-span-5'}">
+              <div class="${!isLeft ? 'md:col-span-5 md:col-start-8 md:text-left' : 'hidden md:block md:col-span-5'}">
                 ${!isLeft ? `
-                <div class="mirror-card p-5">
-                  <div class="relative z-10 space-y-3">
-                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text">${esc(grp.category)}</p>
-                    <div class="space-y-2.5">
-                      ${grp.items.map((sk) => {
-                        const pct = parsePercent(sk.level);
-                        return `
-                        <div>
-                          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                            <span class="text-white font-medium">${esc(sk.name)}</span>
-                            ${sk.level ? `<span class="text-zinc-400 font-mono-tech text-xs">${esc(sk.level)}</span>` : ''}
-                          </div>
-                          ${pct !== null ? `
-                          <div class="w-full h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden">
-                            <div class="h-full rounded-full bg-gradient-to-r from-zinc-400 via-slate-200 to-white" style="width: ${pct}%"></div>
-                          </div>` : ''}
-                        </div>`;
-                      }).join('')}
+                <div class="mirror-card p-5 inline-block w-full text-left">
+                  <div class="relative z-10">
+                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text mb-3">${esc(grp.category)}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${grp.items.map((sk) => `
+                        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs sm:text-sm text-white">
+                          ${esc(sk.name)}${sk.level ? ` <span class="text-zinc-400 font-mono-tech text-[11px]">• ${esc(sk.level)}</span>` : ''}
+                        </span>
+                      `).join('')}
                     </div>
                   </div>
                 </div>` : ''}
               </div>
 
+              <!-- Mobile : même rendu lisible aligné -->
               <div class="md:hidden col-span-1">
-                <div class="mirror-card p-5">
-                  <div class="relative z-10 space-y-3">
-                    <div class="flex items-center gap-2.5">
-                      <span class="static-scale-bead"></span>
-                      <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text">${esc(grp.category)}</p>
-                    </div>
-                    <div class="space-y-2.5">
-                      ${grp.items.map((sk) => {
-                        const pct = parsePercent(sk.level);
-                        return `
-                        <div>
-                          <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="text-white font-medium">${esc(sk.name)}</span>
-                            ${sk.level ? `<span class="text-zinc-400 font-mono-tech text-xs">${esc(sk.level)}</span>` : ''}
-                          </div>
-                          ${pct !== null ? `
-                          <div class="w-full h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden">
-                            <div class="h-full rounded-full bg-gradient-to-r from-zinc-400 via-slate-200 to-white" style="width: ${pct}%"></div>
-                          </div>` : ''}
-                        </div>`;
-                      }).join('')}
+                <div class="mirror-card p-5 text-left">
+                  <div class="relative z-10">
+                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text mb-3">${esc(grp.category)}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${grp.items.map((sk) => `
+                        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs text-white">
+                          ${esc(sk.name)}${sk.level ? ` <span class="text-zinc-400 font-mono-tech text-[11px]">• ${esc(sk.level)}</span>` : ''}
+                        </span>
+                      `).join('')}
                     </div>
                   </div>
                 </div>
@@ -959,6 +902,65 @@ export default async function handler(req, res) {
     }
     requestAnimationFrame(renderBinaryTree);
 
+    // Échelle chronologique-verticale façon neurones / billes (sans chiffres binaires)
+    const neuralCanvas = document.getElementById('skills-neural-canvas');
+    const neuralCtx = neuralCanvas ? neuralCanvas.getContext('2d') : null;
+    const neuralWrapper = document.getElementById('skills-neural-wrapper');
+
+    function resizeNeuralCanvas() {
+      if (!neuralWrapper || !neuralCanvas || !neuralCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+      const rect = neuralWrapper.getBoundingClientRect();
+      neuralCanvas.width = Math.max(1, rect.width) * dpr;
+      neuralCanvas.height = Math.max(1, rect.height) * dpr;
+      neuralCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeNeuralCanvas, { passive: true });
+    resizeNeuralCanvas();
+
+    function renderSkillsNeural(timeMs) {
+      if (isPageVisible && neuralWrapper && neuralCanvas && neuralCtx) {
+        const w = neuralWrapper.clientWidth;
+        const h = neuralWrapper.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+        if (neuralCanvas.height !== Math.round(h * dpr) || neuralCanvas.width !== Math.round(w * dpr)) {
+          resizeNeuralCanvas();
+        }
+        neuralCtx.clearRect(0, 0, w, h);
+        const t = timeMs * 0.0014;
+        const centerX = w * 0.5;
+        const stepY = isMobileDevice ? 22 : 16;
+
+        for (let y = 12; y <= h - 12; y += stepY) {
+          const phase = y * 0.032 - t;
+          const waveX = Math.sin(phase) * (isMobileDevice ? 8 : 16);
+          const waveX2 = -Math.sin(phase) * (isMobileDevice ? 8 : 16);
+          const r = 2.6 + Math.cos(phase) * 0.9;
+
+          neuralCtx.save();
+          neuralCtx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
+          neuralCtx.lineWidth = 1;
+          neuralCtx.beginPath();
+          neuralCtx.moveTo(centerX + waveX, y);
+          neuralCtx.lineTo(centerX + waveX2, y);
+          neuralCtx.stroke();
+
+          neuralCtx.fillStyle = '#FFFFFF';
+          neuralCtx.beginPath();
+          neuralCtx.arc(centerX + waveX, y, Math.max(1.5, r), 0, Math.PI * 2);
+          neuralCtx.fill();
+
+          neuralCtx.fillStyle = '#94A3B8';
+          neuralCtx.beginPath();
+          neuralCtx.arc(centerX + waveX2, y, Math.max(1.5, r), 0, Math.PI * 2);
+          neuralCtx.fill();
+          neuralCtx.restore();
+        }
+      }
+      requestAnimationFrame(renderSkillsNeural);
+    }
+    requestAnimationFrame(renderSkillsNeural);
+
     // Poussière argentée au clic sur Réduire
     const dustCanvas = document.getElementById('dust-dissipation-canvas');
     const dustCtx = dustCanvas ? dustCanvas.getContext('2d') : null;
@@ -1098,6 +1100,7 @@ export default async function handler(req, res) {
       if (exc) exc.classList.remove('hidden');
     }
 
+    // Construisons ensemble : RDV ou Autre service -> Mail / WhatsApp / Telegram
     let bookingMode = 'rdv';
     let selectedServiceName = '';
 
