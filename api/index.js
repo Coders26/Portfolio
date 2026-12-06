@@ -604,19 +604,17 @@ export default async function handler(req, res) {
 
     <!-- 7. SERVICES & DEMARRER UN PROJET (TOUT EN BAS APRÈS PARCOURS & BLOG) -->
     <section id="services" class="mb-20">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <!-- Colonne gauche : Présentation, Services cliquables & Canaux directs -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="space-y-2">
-            <h2 class="font-display text-3xl sm:text-5xl font-bold leading-[1.08]">
-              Le ΦCrafts Lab • <span class="mirror-chrome-text">Services</span>
-            </h2>
-            <p class="text-xs sm:text-sm italic text-zinc-400 leading-relaxed">
-              Le main and manus, ici l'esprit c'est vous, les mains c'est moi votre (craftswoman)
-            </p>
-          </div>
+      <div class="mb-8 space-y-1.5">
+        <h2 class="font-display text-2xl sm:text-4xl font-bold">Le ΦCrafts Lab • Services</h2>
+        <p class="text-xs sm:text-sm italic text-zinc-400 leading-relaxed">
+          Le main and manus, ici l'esprit c'est vous, les mains c'est moi votre (craftswoman)
+        </p>
+      </div>
 
-          <p class="text-xs font-mono-tech uppercase tracking-widest text-zinc-400 pt-1">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Colonne gauche : Services cliquables & Canaux directs -->
+        <div class="lg:col-span-5 space-y-6">
+          <p class="text-xs font-mono-tech uppercase tracking-widest text-zinc-400">
             Choisir un service pour un RDV ou « Autre service »
           </p>
 
@@ -737,6 +735,7 @@ export default async function handler(req, res) {
                 </button>
               </div>
               <button type="submit" class="w-full py-2 text-xs font-mono-tech underline text-zinc-400 hover:text-white">
+                Enregistrer aussi sur Ivoire.pro
               </button>
             </div>
             <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
