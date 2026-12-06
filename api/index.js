@@ -3,6 +3,9 @@ export default async function handler(req, res) {
   const PK = 'ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL';
   const headers = { Authorization: `Bearer ${PK}` };
 
+  // Remplace par l'URL exacte de ton bot Telegram si besoin (ex. 'https://t.me/TonBot')
+  const TELEGRAM_BOT_URL = 'https://t.me/phicraftslab_bot';
+
   const fetchEndpoint = async (path) => {
     try {
       const r = await fetch(`${BASE}${path}`, { headers });
@@ -72,18 +75,46 @@ export default async function handler(req, res) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-  const formatPrice = (s) => {
-    if (s.price_display) return esc(s.price_display);
-    if (s.price !== undefined && s.price !== null && s.price !== '') {
-      const amount = Number(s.price).toLocaleString('fr-FR');
-      const curr = s.currency === 'XOF' ? 'FCFA' : (s.currency || 'FCFA');
-      const unit = s.unit ? ` / ${esc(s.unit)}` : '';
-      return `${amount} ${esc(curr)}${unit}`;
+  // Calcule le pourcentage d'échelle uniquement depuis la valeur `level` d'Ivoire.pro
+  const parseSkillPercent = (rawLevel) => {
+    if (rawLevel === undefined || rawLevel === null) return 50;
+    const str = String(rawLevel).trim().replace(',', '.');
+    if (!str) return 50;
+
+    // Format fractionnel type "8/10" ou "4/5"
+    const fracMatch = str.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+    if (fracMatch) {
+      const num = parseFloat(fracMatch[1]);
+      const den = parseFloat(fracMatch[2]) || 100;
+      return Math.max(4, Math.min(100, Math.round((num / den) * 100)));
     }
-    return '';
+
+    // Format numérique ou pourcentage type "85" ou "85%"
+    const numMatch = str.match(/-?\d+(?:\.\d+)?/);
+    if (numMatch) {
+      const val = parseFloat(numMatch[0]);
+      if (val <= 1 && !str.includes('%')) {
+        return Math.max(4, Math.min(100, Math.round(val * 100)));
+      }
+      if (val <= 10 && !str.includes('%')) {
+        return Math.max(4, Math.min(100, Math.round(val * 10)));
+      }
+      return Math.max(4, Math.min(100, Math.round(val)));
+    }
+
+    return 50;
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman + Footer)
+  const servicesJsonForClient = JSON.stringify(
+    services.map((s, idx) => ({
+      id: s.id ?? idx,
+      name: String(s.name || `Service ${idx + 1}`),
+      description: String(s.description || ''),
+      duration: String(s.duration || '')
+    }))
+  ).replace(/</g, '\\u003c');
+
+  // 2. Génération du HTML Obsidian Mirror complet
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -233,6 +264,28 @@ export default async function handler(req, res) {
         inset 0 18px 34px -10px rgba(255, 255, 255, 0.2),
         0 30px 58px -14px rgba(0, 0, 0, 0.98);
     }
+    /* Échelle / Jauge de compétence */
+    .skill-scale-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .skill-scale-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(
+        var(--light-angle),
+        #94A3B8 0%,
+        #E2E8F0 45%,
+        #FFFFFF 100%
+      );
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     /* Gouttes 3D Vernis Magnétique Noir / Gris / Miroir */
     .magnetic-drop-3d {
       position: relative;
@@ -298,14 +351,13 @@ export default async function handler(req, res) {
         <span class="font-display font-bold text-sm sm:text-base">${esc(fullName)}</span>
       </a>
       <nav class="relative z-10 hidden md:flex items-center gap-6 text-xs text-zinc-300">
-        <a href="#services" class="hover:text-white">Services &amp; Tarifs</a>
         <a href="#projets" class="hover:text-white">Projets</a>
         <a href="#competences" class="hover:text-white">Compétences</a>
         <a href="#parcours" class="hover:text-white">Parcours</a>
         <a href="#blog" class="hover:text-white">Blog</a>
-        <a href="#contact" class="hover:text-white">Contact</a>
+        <a href="#services" class="hover:text-white">Services &amp; RDV</a>
       </nav>
-      ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="relative z-10 mercury-pill-btn px-4 py-2 text-xs">WhatsApp</a>` : ''}
+      <a href="#services" class="relative z-10 mercury-pill-btn px-4 py-2 text-xs">Le ΦCrafts Lab</a>
     </header>
 
     <!-- 2. HERO SECTION -->
@@ -320,7 +372,7 @@ export default async function handler(req, res) {
         ${headline ? `<p class="font-display italic text-xl sm:text-3xl font-bold mirror-chrome-text">${esc(headline)}</p>` : ''}
         <div class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">${bioHtml}</div>
         <div class="flex flex-wrap gap-4 pt-2">
-          ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="mercury-pill-btn px-7 py-3.5 text-sm">Discuter sur WhatsApp</a>` : ''}
+          <a href="#services" class="mercury-pill-btn px-7 py-3.5 text-sm">Le ΦCrafts Lab</a>
           ${cvUrl ? `<a href="${esc(cvUrl)}" target="_blank" rel="noopener" class="mirror-card px-6 py-3.5 !rounded-full text-sm font-medium hover:bg-white/10"><span class="relative z-10">Télécharger le CV (PDF)</span></a>` : ''}
         </div>
       </div>
@@ -334,31 +386,7 @@ export default async function handler(req, res) {
       </div>` : ''}
     </section>
 
-    <!-- 3. GRILLE DE SERVICES / TARIFS -->
-    <section id="services" class="mb-24">
-      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Services &amp; Tarifs</h2>
-      ${services.length ? `
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        ${services.map(s => {
-          const priceStr = formatPrice(s);
-          const cta = s.cta_url || whatsappLink;
-          return `
-          <article class="mirror-card p-6 flex flex-col justify-between hover:scale-[1.02]">
-            <div class="relative z-10">
-              ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
-              <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(s.name)}</h3>
-              <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
-            </div>
-            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
-              <span class="font-bold mirror-chrome-text">${priceStr}</span>
-              ${cta ? `<a href="${esc(cta)}" target="_blank" rel="noopener" class="text-xs underline text-white">Réserver →</a>` : ''}
-            </div>
-          </article>`;
-        }).join('')}
-      </div>` : `<p class="text-sm text-zinc-400">Aucun service publié pour le moment sur Ivoire.pro.</p>`}
-    </section>
-
-    <!-- 4. GRILLE DE PROJETS / PORTFOLIO + ARBRE BINAIRE (0 & 1) -->
+    <!-- 3. GRILLE DE PROJETS / PORTFOLIO + ARBRE BINAIRE (0 & 1) -->
     <section id="projets" class="relative mb-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
         <div>
@@ -409,24 +437,30 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 5. COMPÉTENCES -->
+    <!-- 4. COMPÉTENCES (ÉCHELLES / JAUGES DYNAMIQUES) -->
     <section id="competences" class="mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Compétences</h2>
       ${skills.length ? `
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         ${skills.map(sk => {
           const skName = typeof sk === 'string' ? sk : (sk.name || '');
-          const skLevel = typeof sk === 'object' && sk.level ? sk.level : '';
+          const skLevel = typeof sk === 'object' && sk.level !== undefined && sk.level !== null ? String(sk.level) : '';
+          const pct = parseSkillPercent(skLevel);
           return `
-          <div class="mirror-card p-5 flex items-center justify-between">
-            <span class="relative z-10 font-medium text-sm text-white">${esc(skName)}</span>
-            ${skLevel ? `<span class="relative z-10 text-xs font-mono-tech mirror-chrome-text">${esc(skLevel)}</span>` : ''}
+          <div class="mirror-card p-5 space-y-3">
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <span class="font-medium text-sm text-white">${esc(skName)}</span>
+              ${skLevel ? `<span class="text-xs font-mono-tech mirror-chrome-text shrink-0">${esc(skLevel)}</span>` : ''}
+            </div>
+            <div class="relative z-10 skill-scale-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(skName)}">
+              <div class="skill-scale-fill" style="width: ${pct}%;"></div>
+            </div>
           </div>`;
         }).join('')}
       </div>` : `<p class="text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 6. PARCOURS EXPÉRIENCES & FORMATIONS -->
+    <!-- 5. PARCOURS EXPÉRIENCES & FORMATIONS -->
     <section id="parcours" class="mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Parcours : Expériences &amp; Formations</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -455,7 +489,7 @@ export default async function handler(req, res) {
       </div>
     </section>
 
-    <!-- 7. BLOG / ARTICLES -->
+    <!-- 6. BLOG / ARTICLES -->
     <section id="blog" class="mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Articles &amp; Blog</h2>
       ${posts.length ? `
@@ -484,32 +518,130 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucun article publié pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 8. CONTACT & RÉSEAUX SOCIAUX -->
-    <section id="contact" class="mirror-card p-8 max-w-2xl mx-auto mb-20">
-      <div class="relative z-10">
-        <h2 class="font-display text-2xl font-bold mb-2">Démarrer un projet</h2>
-        <p class="text-sm text-zinc-400 mb-4">
-          Votre demande arrive directement dans mon espace professionnel Ivoire.pro${whatsappLink ? ` ou via <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="text-white underline">WhatsApp</a>` : ''}.
-        </p>
-        <div class="flex flex-wrap gap-4 text-xs text-zinc-300 mb-6">
-          ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
-          ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
-          ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
-            <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
-          `).join('')}
+    <!-- 7. SERVICES & DEMARRER UN PROJET (TOUT EN BAS APRÈS PARCOURS / BLOG) -->
+    <section id="services" class="mb-20 space-y-10">
+      <div class="mirror-card p-7 sm:p-9">
+        <div class="relative z-10 space-y-3">
+          <p class="text-xs uppercase tracking-widest font-mono-tech mirror-chrome-text">Le ΦCrafts Lab • Services</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold">
+            Le main and manus, ici l'esprit c'est vous, les mains c'est moi votre (craftswoman)
+          </h2>
+          <p class="text-sm text-zinc-300 max-w-2xl">
+            Sélectionnez un service pour prendre un rendez-vous ou choisissez <strong>Autre service</strong> pour décrire votre besoin sur mesure.
+          </p>
         </div>
-        <form id="ivoire-contact-form" class="space-y-4">
-          <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
-          <input type="tel" name="phone" placeholder="Votre numéro WhatsApp / Téléphone *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
-          <input type="email" name="email" placeholder="Votre email (optionnel)" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
-          <textarea name="message" rows="4" placeholder="Décrivez votre besoin *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
-          <button type="submit" class="mercury-pill-btn w-full py-3.5 text-sm">Envoyer la demande</button>
-          <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
-        </form>
+      </div>
+
+      <!-- Liste des services + Autre service -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${services.map((s, idx) => {
+          const sName = String(s.name || `Service ${idx + 1}`);
+          return `
+          <article class="mirror-card p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
+              <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(sName)}</h3>
+              <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
+            </div>
+            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+              <span class="text-xs font-mono-tech mirror-chrome-text">tarif sur mesure</span>
+              <button type="button" onclick="selectServiceForRdv(${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">
+                Prendre RDV →
+              </button>
+            </div>
+          </article>`;
+        }).join('')}
+
+        <!-- Carte dédiée : Autre service -->
+        <article class="mirror-card p-6 flex flex-col justify-between border-dashed">
+          <div class="relative z-10">
+            <span class="text-xs font-mono-tech text-zinc-400">Sur mesure</span>
+            <h3 class="font-display text-xl font-bold mt-1 mb-3">Autre service</h3>
+            <p class="text-sm text-zinc-300 mb-6">
+              Vous avez une idée spécifique, un prototype, une architecture ou un accompagnement particulier ? Décrivez tout ici.
+            </p>
+          </div>
+          <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="text-xs font-mono-tech mirror-chrome-text">tarif sur mesure</span>
+            <button type="button" onclick="selectCustomService()" class="mercury-pill-btn px-4 py-1.5 text-xs">
+              Demander ce service →
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Formulaire de RDV / Demande + Choix du canal (Mail / WhatsApp / Bot Telegram) -->
+      <div id="rdv-atelier" class="mirror-card p-7 sm:p-9 max-w-3xl mx-auto">
+        <div class="relative z-10 space-y-5">
+          <div>
+            <h3 class="font-display text-2xl font-bold">Prendre un RDV ou demander un service</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              Renseignez vos informations et vos messages, puis choisissez comment envoyer : par <strong>Mail</strong>, sur <strong>WhatsApp</strong> ou via le <strong>Bot Telegram</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-xs text-zinc-300">
+            ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
+            ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
+            ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
+              <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
+            `).join('')}
+          </div>
+
+          <form id="service-request-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono-tech text-zinc-400 mb-1.5">Service choisi *</label>
+                <select id="service-choice-select" name="service_choice" onchange="handleServiceChoiceChange()" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+                  ${services.map((s, idx) => `<option value="${esc(String(s.name || `Service ${idx + 1}`))}" data-mode="rdv">RDV — ${esc(String(s.name || `Service ${idx + 1}`))}</option>`).join('')}
+                  <option value="Autre service" data-mode="custom">Autre service (sur mesure)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-mono-tech text-zinc-400 mb-1.5">Créneau / Date souhaitée (RDV)</label>
+                <input type="text" name="slot" placeholder="Ex. Mardi 15h ou semaine prochaine" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+              </div>
+            </div>
+
+            <div id="custom-service-fields" class="hidden p-4 rounded-2xl bg-white/[0.03] border border-white/15 space-y-4">
+              <p class="text-xs font-mono-tech mirror-chrome-text">Détails supplémentaires pour « Autre service »</p>
+              <input type="text" name="custom_title" placeholder="Titre / nature de votre autre service *" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+              <textarea name="extra_messages" rows="3" placeholder="Ajoutez tous les messages, précisions, liens ou contraintes à transmettre..." class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+              <input type="tel" name="phone" placeholder="Téléphone / WhatsApp *" required class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+              <input type="email" name="email" placeholder="Votre email" class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white">
+            </div>
+
+            <textarea name="message" rows="4" placeholder="Votre message / description du projet ou du RDV *" required class="w-full px-4 py-3 rounded-xl bg-black/85 border border-white/15 text-sm text-white"></textarea>
+
+            <!-- Boutons d'envoi : Mail / WhatsApp / Bot Telegram -->
+            <div class="pt-2 space-y-3">
+              <p class="text-xs font-mono-tech text-zinc-400">Choisissez votre canal d'envoi :</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" onclick="sendViaChannel('email')" class="mirror-card py-3 px-4 text-xs sm:text-sm font-semibold hover:bg-white/10">
+                  <span class="relative z-10">Envoyer par Mail ↗</span>
+                </button>
+                <button type="button" onclick="sendViaChannel('whatsapp')" class="mercury-pill-btn py-3 px-4 text-xs sm:text-sm">
+                  Continuer sur WhatsApp ↗
+                </button>
+                <button type="button" onclick="sendViaChannel('telegram')" class="mirror-card py-3 px-4 text-xs sm:text-sm font-semibold hover:bg-white/10">
+                  <span class="relative z-10">Continuer sur Telegram (Bot) ↗</span>
+                </button>
+              </div>
+              <button type="submit" class="w-full py-2.5 text-xs font-mono-tech underline text-zinc-400 hover:text-white">
+                Enregistrer aussi directement sur Ivoire.pro
+              </button>
+            </div>
+            <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
+          </form>
+        </div>
       </div>
     </section>
 
-    <!-- 9. FOOTER -->
+    <!-- 8. FOOTER -->
     <footer class="mirror-card px-6 sm:px-8 py-6">
       <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div class="space-y-1">
@@ -520,11 +652,11 @@ export default async function handler(req, res) {
           ${headline ? `<p class="text-xs text-zinc-400 italic">${esc(headline)}</p>` : ''}
         </div>
         <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
-          <a href="#services" class="hover:text-white">Services</a>
           <a href="#projets" class="hover:text-white">Projets</a>
           <a href="#competences" class="hover:text-white">Compétences</a>
           <a href="#parcours" class="hover:text-white">Parcours</a>
           <a href="#blog" class="hover:text-white">Blog</a>
+          <a href="#services" class="hover:text-white">Le ΦCrafts Lab</a>
           ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
             <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
           `).join('')}
@@ -538,14 +670,18 @@ export default async function handler(req, res) {
     </footer>
   </div>
 
-  <!-- WIDGET WHATSAPP FLOTTANT -->
-  ${whatsappLink ? `
-  <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp" class="fixed bottom-6 right-6 z-50 animate-bounce mercury-pill-btn px-5 py-3.5 text-xs shadow-2xl flex items-center gap-2">
-    <span>WhatsApp</span>
-  </a>` : ''}
+  <!-- BOUTON FLOTTANT LE ΦCRAFTS LAB -->
+  <a href="#services" aria-label="Le ΦCrafts Lab" class="fixed bottom-6 right-6 z-50 animate-bounce mercury-pill-btn px-5 py-3.5 text-xs shadow-2xl flex items-center gap-2">
+    <span>Le ΦCrafts Lab</span>
+  </a>
 
-  <!-- SCRIPT VIVANT : REFLET CAT-EYE + ARBRE BINAIRE (0 & 1) + POUSSIÈRE ARGENTÉE + FORMULAIRE + BEACON -->
+  <!-- SCRIPT VIVANT : REFLET CAT-EYE + ARBRE BINAIRE (0 & 1) + POUSSIÈRE ARGENTÉE + SERVICES/RDV + BEACON -->
   <script>
+    const SERVICES_DATA = ${servicesJsonForClient};
+    const CONTACT_EMAIL = ${JSON.stringify(email || '')};
+    const CONTACT_WHATSAPP = ${JSON.stringify(whatsappLink || '')};
+    const TELEGRAM_BOT_URL = ${JSON.stringify(TELEGRAM_BOT_URL)};
+
     const rootEl = document.documentElement;
     const allMirrorCards = document.querySelectorAll('.mirror-card');
     let targetSweep = 48;
@@ -837,17 +973,100 @@ export default async function handler(req, res) {
       if (exc) exc.classList.remove('hidden');
     }
 
+    // Gestion Services / RDV / Autre service / Canaux d'envoi
+    function handleServiceChoiceChange() {
+      const sel = document.getElementById('service-choice-select');
+      const customBox = document.getElementById('custom-service-fields');
+      if (!sel || !customBox) return;
+      if (sel.value === 'Autre service') {
+        customBox.classList.remove('hidden');
+      } else {
+        customBox.classList.add('hidden');
+      }
+    }
+
+    function selectServiceForRdv(idx) {
+      const item = SERVICES_DATA[idx];
+      const sel = document.getElementById('service-choice-select');
+      if (sel && item) {
+        sel.value = item.name;
+        handleServiceChoiceChange();
+      }
+      document.getElementById('rdv-atelier')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function selectCustomService() {
+      const sel = document.getElementById('service-choice-select');
+      if (sel) {
+        sel.value = 'Autre service';
+        handleServiceChoiceChange();
+      }
+      document.getElementById('rdv-atelier')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function buildFormattedRequestText(fd) {
+      const service = fd.get('service_choice') || '';
+      const slot = fd.get('slot') || '';
+      const customTitle = fd.get('custom_title') || '';
+      const extraMessages = fd.get('extra_messages') || '';
+      const name = fd.get('name') || '';
+      const phone = fd.get('phone') || '';
+      const emailVal = fd.get('email') || '';
+      const msg = fd.get('message') || '';
+
+      return [
+        'Le ΦCrafts Lab — Demande / RDV',
+        \`Service : \${service}\`,
+        customTitle ? \`Intitulé autre service : \${customTitle}\` : '',
+        slot ? \`Créneau souhaité : \${slot}\` : '',
+        \`Nom : \${name}\`,
+        \`Téléphone / WhatsApp : \${phone}\`,
+        emailVal ? \`Email : \${emailVal}\` : '',
+        msg ? \`Message : \${msg}\` : '',
+        extraMessages ? \`Messages additionnels : \${extraMessages}\` : ''
+      ].filter(Boolean).join('\\n');
+    }
+
+    function sendViaChannel(channel) {
+      const form = document.getElementById('service-request-form');
+      if (!form) return;
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const formatted = buildFormattedRequestText(fd);
+      const encoded = encodeURIComponent(formatted);
+
+      if (channel === 'email') {
+        const subject = encodeURIComponent(\`Le ΦCrafts Lab — \${fd.get('service_choice') || 'Demande'}\`);
+        const targetMail = CONTACT_EMAIL || '';
+        window.location.href = \`mailto:\${encodeURIComponent(targetMail)}?subject=\${subject}&body=\${encoded}\`;
+      } else if (channel === 'whatsapp') {
+        if (CONTACT_WHATSAPP) {
+          const sep = CONTACT_WHATSAPP.includes('?') ? '&' : '?';
+          window.open(\`\${CONTACT_WHATSAPP}\${sep}text=\${encoded}\`, '_blank', 'noopener');
+        } else {
+          window.open(\`https://wa.me/?text=\${encoded}\`, '_blank', 'noopener');
+        }
+      } else if (channel === 'telegram') {
+        const botBase = TELEGRAM_BOT_URL || 'https://t.me';
+        const url = botBase.includes('?')
+          ? \`\${botBase}&text=\${encoded}\`
+          : \`\${botBase}?text=\${encoded}\`;
+        window.open(url, '_blank', 'noopener');
+      }
+    }
+
     navigator.sendBeacon(
       'https://ivoire.pro/api/v1/site/events?pk=ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL',
       new Blob([JSON.stringify({ type: 'view' })], { type: 'application/json' })
     );
 
-    document.getElementById('ivoire-contact-form').addEventListener('submit', async (e) => {
+    document.getElementById('service-request-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
       const fb = document.getElementById('form-feedback');
       fb.classList.remove('hidden');
       fb.textContent = 'Envoi en cours...';
+      const combinedMessage = buildFormattedRequestText(fd);
       const res = await fetch('https://ivoire.pro/api/v1/site/contact', {
         method: 'POST',
         headers: {
@@ -858,14 +1077,15 @@ export default async function handler(req, res) {
           name: fd.get('name'),
           phone: fd.get('phone'),
           email: fd.get('email'),
-          message: fd.get('message')
+          message: combinedMessage
         })
       });
       if (res.ok) {
-        fb.textContent = 'Message envoyé avec succès !';
+        fb.textContent = 'Demande enregistrée avec succès !';
         e.target.reset();
+        handleServiceChoiceChange();
       } else {
-        fb.textContent = 'Erreur lors de l’envoi. Cliquez sur WhatsApp pour un contact direct.';
+        fb.textContent = 'Enregistrement impossible pour le moment : utilisez Mail, WhatsApp ou le Bot Telegram ci-dessus.';
       }
     });
   </script>
