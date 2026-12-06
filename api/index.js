@@ -46,9 +46,13 @@ export default async function handler(req, res) {
 
   const projects = Array.isArray(projectsData) ? projectsData : [];
 
-  const skills = Array.isArray(skillsData)
+  const rawSkills = Array.isArray(skillsData)
     ? skillsData
-    : (Array.isArray(profileData?.skills) ? profileData.skills : []);
+    : (Array.isArray(skillsData?.items)
+      ? skillsData.items
+      : (Array.isArray(profileData?.skills)
+        ? profileData.skills
+        : (Array.isArray(profileData?.skills?.items) ? profileData.skills.items : [])));
 
   const experiences = Array.isArray(expData) ? expData : [];
   const educations = Array.isArray(eduData) ? eduData : [];
@@ -75,35 +79,75 @@ export default async function handler(req, res) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-  // Calcule le pourcentage d'échelle uniquement depuis la valeur `level` d'Ivoire.pro
-  const parseSkillPercent = (rawLevel) => {
-    if (rawLevel === undefined || rawLevel === null) return 50;
-    const str = String(rawLevel).trim().replace(',', '.');
-    if (!str) return 50;
+  // Extraction robuste de la valeur réelle du niveau depuis Ivoire.pro (90, 80, 60, etc.)
+  const extractSkillData = (sk) => {
+    if (typeof sk === 'string') {
+      const m = sk.match(/^(.*?)\s*(?:\||:|-)\s*(\d+(?:[.,]\d+)?%?)$/);
+      if (m) {
+        const pct = Math.max(0, Math.min(100, Math.round(parseFloat(m[2].replace(',', '.')))));
+        return { name: m[1].trim(), percent: pct, displayValue: `${pct}%` };
+      }
+      return { name: sk.trim(), percent: 75, displayValue: '' };
+    }
 
-    // Format fractionnel type "8/10" ou "4/5"
+    const name = String(sk?.name || sk?.title || sk?.label || '').trim();
+    const candidateKeys = [
+      'level', 'percentage', 'percent', 'score', 'value',
+      'rating', 'mastery', 'proficiency', 'progress', 'rate', 'note'
+    ];
+
+    let rawVal = null;
+    for (const k of candidateKeys) {
+      if (sk && sk[k] !== undefined && sk[k] !== null && String(sk[k]).trim() !== '') {
+        rawVal = sk[k];
+        break;
+      }
+    }
+
+    // Fallback : chercher n'importe quelle propriété numérique entre 1 et 100 (hors id/order)
+    if (rawVal === null && sk && typeof sk === 'object') {
+      for (const [k, v] of Object.entries(sk)) {
+        if (['id', 'order', 'sort_order', 'position', 'user_id'].includes(k)) continue;
+        if (typeof v === 'number' && v >= 0 && v <= 100) {
+          rawVal = v;
+          break;
+        }
+        if (typeof v === 'string' && /^\d+(?:[.,]\d+)?\s*%?$/.test(v.trim())) {
+          rawVal = v;
+          break;
+        }
+      }
+    }
+
+    if (rawVal === null) {
+      return { name, percent: 0, displayValue: '' };
+    }
+
+    const str = String(rawVal).trim().replace(',', '.');
     const fracMatch = str.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
     if (fracMatch) {
       const num = parseFloat(fracMatch[1]);
       const den = parseFloat(fracMatch[2]) || 100;
-      return Math.max(4, Math.min(100, Math.round((num / den) * 100)));
+      const pct = Math.max(0, Math.min(100, Math.round((num / den) * 100)));
+      return { name, percent: pct, displayValue: `${pct}%` };
     }
 
-    // Format numérique ou pourcentage type "85" ou "85%"
     const numMatch = str.match(/-?\d+(?:\.\d+)?/);
     if (numMatch) {
-      const val = parseFloat(numMatch[0]);
-      if (val <= 1 && !str.includes('%')) {
-        return Math.max(4, Math.min(100, Math.round(val * 100)));
+      let val = parseFloat(numMatch[0]);
+      if (val > 0 && val <= 1 && !str.includes('%')) {
+        val = val * 100;
+      } else if (val > 0 && val <= 10 && !str.includes('%')) {
+        val = val * 10;
       }
-      if (val <= 10 && !str.includes('%')) {
-        return Math.max(4, Math.min(100, Math.round(val * 10)));
-      }
-      return Math.max(4, Math.min(100, Math.round(val)));
+      const pct = Math.max(0, Math.min(100, Math.round(val)));
+      return { name, percent: pct, displayValue: `${pct}%` };
     }
 
-    return 50;
+    return { name, percent: 0, displayValue: str };
   };
+
+  const normalizedSkills = rawSkills.map(extractSkillData).filter(s => s.name);
 
   const servicesJsonForClient = JSON.stringify(
     services.map((s, idx) => ({
@@ -264,27 +308,37 @@ export default async function handler(req, res) {
         inset 0 18px 34px -10px rgba(255, 255, 255, 0.2),
         0 30px 58px -14px rgba(0, 0, 0, 0.98);
     }
-    /* Échelle / Jauge de compétence */
-    .skill-scale-track {
+    /* Échelle Verticale Centrée des Compétences */
+    .v-scale-segment {
       position: relative;
-      width: 100%;
-      height: 10px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      width: 24px;
+      height: 86px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
       overflow: hidden;
+      display: flex;
+      align-items: flex-end;
     }
-    .skill-scale-fill {
-      height: 100%;
-      border-radius: 9999px;
+    .v-scale-fill {
+      width: 100%;
       background: linear-gradient(
-        var(--light-angle),
-        #94A3B8 0%,
+        180deg,
+        #FFFFFF 0%,
         #E2E8F0 45%,
-        #FFFFFF 100%
+        #64748B 100%
       );
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -2px 14px rgba(255, 255, 255, 0.45);
+      transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .v-scale-node {
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: #020203;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
     }
     /* Gouttes 3D Vernis Magnétique Noir / Gris / Miroir */
     .magnetic-drop-3d {
@@ -437,27 +491,59 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 4. COMPÉTENCES (ÉCHELLES / JAUGES DYNAMIQUES) -->
+    <!-- 4. COMPÉTENCES — ÉCHELLE VERTICALE CENTRÉE -->
     <section id="competences" class="mb-24">
-      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Compétences</h2>
-      ${skills.length ? `
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        ${skills.map(sk => {
-          const skName = typeof sk === 'string' ? sk : (sk.name || '');
-          const skLevel = typeof sk === 'object' && sk.level !== undefined && sk.level !== null ? String(sk.level) : '';
-          const pct = parseSkillPercent(skLevel);
+      <div class="text-center mb-12">
+        <p class="text-xs uppercase tracking-widest font-mono-tech mirror-chrome-text mb-1">Échelle de maîtrise</p>
+        <h2 class="font-display text-2xl sm:text-4xl font-bold">Compétences</h2>
+      </div>
+
+      ${normalizedSkills.length ? `
+      <div class="max-w-3xl mx-auto">
+        ${normalizedSkills.map((sk, idx) => {
+          const isLeft = idx % 2 === 0;
+          const numLabel = String(idx + 1).padStart(2, '0');
+          const roundedTop = idx === 0 ? 'rounded-t-full' : '';
+          const roundedBottom = idx === normalizedSkills.length - 1 ? 'rounded-b-full' : '';
           return `
-          <div class="mirror-card p-5 space-y-3">
-            <div class="relative z-10 flex items-center justify-between gap-3">
-              <span class="font-medium text-sm text-white">${esc(skName)}</span>
-              ${skLevel ? `<span class="text-xs font-mono-tech mirror-chrome-text shrink-0">${esc(skLevel)}</span>` : ''}
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5">
+            <!-- Colonne gauche -->
+            <div class="flex items-center justify-end ${isLeft ? '' : 'opacity-0 pointer-events-none select-none'}">
+              ${isLeft ? `
+              <div class="text-right max-w-[230px] sm:max-w-xs">
+                <p class="font-display font-bold text-sm sm:text-lg text-white leading-snug">
+                  <span class="font-mono-tech text-xs mirror-chrome-text mr-1">${numLabel} |</span>${esc(sk.name)}
+                </p>
+                ${sk.displayValue ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5">${esc(sk.displayValue)}</p>` : ''}
+              </div>
+              <div class="w-5 sm:w-9 h-[2px] bg-white/50 ml-2.5 sm:ml-3.5 shrink-0"></div>
+              <div class="v-scale-node -mr-1.5 z-10 shrink-0"></div>
+              ` : ''}
             </div>
-            <div class="relative z-10 skill-scale-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(skName)}">
-              <div class="skill-scale-fill" style="width: ${pct}%;"></div>
+
+            <!-- Colonne centrale verticale : segment d'échelle rempli selon le niveau Ivoire.pro -->
+            <div class="flex flex-col items-center py-1">
+              <div class="v-scale-segment ${roundedTop} ${roundedBottom}" role="progressbar" aria-valuenow="${sk.percent}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(sk.name)}">
+                <div class="v-scale-fill" style="height: ${sk.percent}%;"></div>
+              </div>
+            </div>
+
+            <!-- Colonne droite -->
+            <div class="flex items-center justify-start ${!isLeft ? '' : 'opacity-0 pointer-events-none select-none'}">
+              ${!isLeft ? `
+              <div class="v-scale-node -ml-1.5 z-10 shrink-0"></div>
+              <div class="w-5 sm:w-9 h-[2px] bg-white/50 mr-2.5 sm:mr-3.5 shrink-0"></div>
+              <div class="text-left max-w-[230px] sm:max-w-xs">
+                <p class="font-display font-bold text-sm sm:text-lg text-white leading-snug">
+                  <span class="font-mono-tech text-xs mirror-chrome-text mr-1">${numLabel} |</span>${esc(sk.name)}
+                </p>
+                ${sk.displayValue ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5">${esc(sk.displayValue)}</p>` : ''}
+              </div>
+              ` : ''}
             </div>
           </div>`;
         }).join('')}
-      </div>` : `<p class="text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
+      </div>` : `<p class="text-center text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
     </section>
 
     <!-- 5. PARCOURS EXPÉRIENCES & FORMATIONS -->
