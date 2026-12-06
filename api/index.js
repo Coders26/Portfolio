@@ -1,7 +1,14 @@
 export default async function handler(req, res) {
   const BASE = 'https://ivoire.pro/api/v1/site';
   const PK = 'ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL';
+  const TELEGRAM_BOT_URL = 'https://t.me/TeyaLab_bot';
   const headers = { Authorization: `Bearer ${PK}` };
+
+  const stripJunk = (v) =>
+    String(v ?? '')
+      .replace(/\b(dev|opojih|lkjkhj)\b/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
 
   const fetchEndpoint = async (path) => {
     try {
@@ -14,7 +21,6 @@ export default async function handler(req, res) {
     }
   };
 
-  // 1. Récupération parallèle des données Ivoire.pro
   const [
     profileData,
     servicesData,
@@ -37,34 +43,105 @@ export default async function handler(req, res) {
   const contact = profileData?.contact || {};
   const socials = contact.socials || {};
 
-  const services = Array.isArray(servicesData)
+  const services = (Array.isArray(servicesData)
     ? servicesData
-    : (Array.isArray(profileData?.services) ? profileData.services : []);
+    : (Array.isArray(profileData?.services) ? profileData.services : [])
+  ).map((s) => ({
+    ...s,
+    name: stripJunk(s.name),
+    description: stripJunk(s.description),
+    duration: stripJunk(s.duration),
+    price_display: stripJunk(s.price_display)
+  }));
 
-  const projects = Array.isArray(projectsData) ? projectsData : [];
+  const projects = (Array.isArray(projectsData) ? projectsData : []).map((p) => ({
+    ...p,
+    title: stripJunk(p.title),
+    name: stripJunk(p.name),
+    description: stripJunk(p.description),
+    technologies: Array.isArray(p.technologies)
+      ? p.technologies.map((t) => stripJunk(t)).filter(Boolean)
+      : stripJunk(p.technologies)
+  }));
 
-  const skills = Array.isArray(skillsData)
+  const skills = (Array.isArray(skillsData)
     ? skillsData
-    : (Array.isArray(profileData?.skills) ? profileData.skills : []);
+    : (Array.isArray(profileData?.skills) ? profileData.skills : [])
+  ).map((sk) => {
+    if (typeof sk === 'string') return { name: stripJunk(sk), level: '', category: '' };
+    return {
+      ...sk,
+      name: stripJunk(sk.name),
+      level: stripJunk(sk.level),
+      category: stripJunk(sk.category || sk.group || sk.type || '')
+    };
+  }).filter((sk) => sk.name);
 
-  const experiences = Array.isArray(expData) ? expData : [];
-  const educations = Array.isArray(eduData) ? eduData : [];
+  const experiences = (Array.isArray(expData) ? expData : []).map((exp) => ({
+    ...exp,
+    job_title: stripJunk(exp.job_title),
+    title: stripJunk(exp.title),
+    company: stripJunk(exp.company),
+    period: stripJunk(exp.period),
+    description: stripJunk(exp.description)
+  }));
 
-  const posts = Array.isArray(postsData?.data || postsData)
+  const educations = (Array.isArray(eduData) ? eduData : []).map((ed) => ({
+    ...ed,
+    degree: stripJunk(ed.degree),
+    title: stripJunk(ed.title),
+    school: stripJunk(ed.school),
+    institution: stripJunk(ed.institution),
+    period: stripJunk(ed.period),
+    description: stripJunk(ed.description)
+  }));
+
+  const posts = (Array.isArray(postsData?.data || postsData)
     ? (postsData?.data || postsData)
-    : [];
+    : []
+  ).map((post) => ({
+    ...post,
+    title: stripJunk(post.title),
+    excerpt: stripJunk(post.excerpt)
+  }));
 
-  const fullName = profile.full_name || '';
-  const headline = profile.headline || '';
-  const bioHtml = profile.bio || '';
-  const photoUrl = profile.photo_url || '';
-  const cvUrl = profile.cv_url || '';
-  const city = profile.location?.city || '';
-  const countryCode = profile.location?.country_code || '';
+  const fullName = stripJunk(profile.full_name || '');
+  const headline = stripJunk(profile.headline || '');
+  const bioHtml = stripJunk(profile.bio || '');
+  const photoUrl = stripJunk(profile.photo_url || '');
+  const cvUrl = stripJunk(profile.cv_url || '');
+  const city = stripJunk(profile.location?.city || '');
+  const countryCode = stripJunk(profile.location?.country_code || '');
   const locationLabel = [city, countryCode].filter(Boolean).join(', ');
-  const whatsappLink = contact.whatsapp_link || '';
-  const email = contact.email || '';
-  const phone = contact.phone || '';
+  const whatsappLink = stripJunk(contact.whatsapp_link || '');
+  const email = stripJunk(contact.email || '');
+  const phone = stripJunk(contact.phone || '');
+
+  const reqUrl = String(req.url || '');
+  if (reqUrl.includes('/llms.txt') || req.query?.format === 'llms') {
+    const llmsMarkdown = [
+      `# ${fullName || 'Portfolio'}`,
+      headline ? `> ${headline}` : '',
+      locationLabel ? `Location: ${locationLabel}` : '',
+      bioHtml ? `\n## Bio\n${bioHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}` : '',
+      projects.length
+        ? `\n## Projets\n${projects.map((p) => `- **${p.title || p.name || ''}**: ${p.description || ''}`).join('\n')}`
+        : '',
+      skills.length
+        ? `\n## Compétences\n${skills.map((s) => `- ${s.name}${s.category ? ` (${s.category})` : ''}${s.level ? ` — ${s.level}` : ''}`).join('\n')}`
+        : '',
+      services.length
+        ? `\n## Services\n${services.map((s) => `- **${s.name || ''}**: ${s.description || ''}`).join('\n')}`
+        : '',
+      posts.length
+        ? `\n## Articles\n${posts.map((pt) => `- **${pt.title || ''}**: ${pt.excerpt || ''}`).join('\n')}`
+        : ''
+    ].filter(Boolean).join('\n\n');
+
+    res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=1800');
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    return res.status(200).send(llmsMarkdown);
+  }
 
   const esc = (v) => String(v ?? '')
     .replace(/&/g, '&amp;')
@@ -83,7 +160,19 @@ export default async function handler(req, res) {
     return '';
   };
 
-  // 2. Génération du HTML Obsidian Mirror complet (Cat-Eye Miroir Noir/Gris + Gouttes 3D + Times New Roman + Footer)
+  // Regroupement des compétences par catégorie pour l'échelle verticale neurones/billes
+  const groupedSkillsMap = new Map();
+  skills.forEach((sk) => {
+    const cat = sk.category || 'Général';
+    if (!groupedSkillsMap.has(cat)) groupedSkillsMap.set(cat, []);
+    groupedSkillsMap.get(cat).push(sk);
+  });
+  const skillGroups = Array.from(groupedSkillsMap.entries()).map(([category, items], idx) => ({
+    category,
+    items,
+    side: idx % 2 === 0 ? 'left' : 'right'
+  }));
+
   const html = `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
 <head>
@@ -92,6 +181,7 @@ export default async function handler(req, res) {
   <title>${esc(fullName)}${headline ? ` — ${esc(headline)}` : ''}</title>
   <meta name="description" content="Organisatrice GDG Cloud Abidjan et Women Techmakers (WTM) Ambassador. Je conçois des architectures logicielles robustes, des systèmes embarqués Edge AI & IoT.">
   <link rel="canonical" href="https://teya-ama.ivoire.pro/">
+  ${photoUrl ? `<link rel="preload" as="image" href="${esc(photoUrl)}">` : ''}
   <script type="application/ld+json">
   {
       "@context": "https://schema.org",
@@ -130,7 +220,6 @@ export default async function handler(req, res) {
     .font-mono-tech {
       font-family: 'JetBrains Mono', monospace;
     }
-    /* Effet Cat-Eye Miroir Chrome Liquide Noir / Gris / Argent */
     .mirror-chrome-text {
       background: linear-gradient(
         var(--light-angle),
@@ -176,7 +265,6 @@ export default async function handler(req, res) {
         inset 0 -2px 3px rgba(15, 23, 42, 0.45),
         0 14px 32px -4px rgba(255, 255, 255, 0.42);
     }
-    /* Cartes Résine Obsidienne Vernis Cat-Eye Miroir */
     .mirror-card {
       position: relative;
       border-radius: 1.6rem;
@@ -233,7 +321,6 @@ export default async function handler(req, res) {
         inset 0 18px 34px -10px rgba(255, 255, 255, 0.2),
         0 30px 58px -14px rgba(0, 0, 0, 0.98);
     }
-    /* Gouttes 3D Vernis Magnétique Noir / Gris / Miroir */
     .magnetic-drop-3d {
       position: relative;
       border-radius: 50%;
@@ -298,14 +385,14 @@ export default async function handler(req, res) {
         <span class="font-display font-bold text-sm sm:text-base">${esc(fullName)}</span>
       </a>
       <nav class="relative z-10 hidden md:flex items-center gap-6 text-xs text-zinc-300">
-        <a href="#services" class="hover:text-white">Services &amp; Tarifs</a>
         <a href="#projets" class="hover:text-white">Projets</a>
         <a href="#competences" class="hover:text-white">Compétences</a>
         <a href="#parcours" class="hover:text-white">Parcours</a>
         <a href="#blog" class="hover:text-white">Blog</a>
+        <a href="#construisons-ensemble" class="hover:text-white">Construisons ensemble</a>
         <a href="#contact" class="hover:text-white">Contact</a>
       </nav>
-      ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="relative z-10 mercury-pill-btn px-4 py-2 text-xs">WhatsApp</a>` : ''}
+      <a href="#construisons-ensemble" class="relative z-10 mercury-pill-btn px-4 py-2 text-xs">Construisons</a>
     </header>
 
     <!-- 2. HERO SECTION -->
@@ -320,45 +407,21 @@ export default async function handler(req, res) {
         ${headline ? `<p class="font-display italic text-xl sm:text-3xl font-bold mirror-chrome-text">${esc(headline)}</p>` : ''}
         <div class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">${bioHtml}</div>
         <div class="flex flex-wrap gap-4 pt-2">
-          ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="mercury-pill-btn px-7 py-3.5 text-sm">Discuter sur WhatsApp</a>` : ''}
+          <a href="#construisons-ensemble" class="mercury-pill-btn px-7 py-3.5 text-sm">Construisons</a>
           ${cvUrl ? `<a href="${esc(cvUrl)}" target="_blank" rel="noopener" class="mirror-card px-6 py-3.5 !rounded-full text-sm font-medium hover:bg-white/10"><span class="relative z-10">Télécharger le CV (PDF)</span></a>` : ''}
         </div>
       </div>
       ${photoUrl ? `
       <div class="lg:col-span-5 flex justify-center relative">
-        <div class="magnetic-drop-3d w-11 h-11 absolute top-2 left-4 z-20 pointer-events-none"></div>
-        <div class="magnetic-drop-3d w-7 h-7 absolute bottom-12 right-4 z-20 pointer-events-none"></div>
+        <div class="magnetic-drop-3d w-11 h-11 absolute top-2 left-4 z-20 pointer-events-none hidden sm:block"></div>
+        <div class="magnetic-drop-3d w-7 h-7 absolute bottom-12 right-4 z-20 pointer-events-none hidden sm:block"></div>
         <div class="portrait-clean-mask">
-          <img src="${esc(photoUrl)}" alt="" class="w-full h-full object-cover object-top" onerror="this.parentElement.style.display='none'">
+          <img src="${esc(photoUrl)}" alt="${esc(fullName)}" fetchpriority="high" decoding="async" class="w-full h-full object-cover object-top" onerror="this.parentElement.style.display='none'">
         </div>
       </div>` : ''}
     </section>
 
-    <!-- 3. GRILLE DE SERVICES / TARIFS -->
-    <section id="services" class="mb-24">
-      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Services &amp; Tarifs</h2>
-      ${services.length ? `
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        ${services.map(s => {
-          const priceStr = formatPrice(s);
-          const cta = s.cta_url || whatsappLink;
-          return `
-          <article class="mirror-card p-6 flex flex-col justify-between hover:scale-[1.02]">
-            <div class="relative z-10">
-              ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
-              <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(s.name)}</h3>
-              <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
-            </div>
-            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
-              <span class="font-bold mirror-chrome-text">${priceStr}</span>
-              ${cta ? `<a href="${esc(cta)}" target="_blank" rel="noopener" class="text-xs underline text-white">Réserver →</a>` : ''}
-            </div>
-          </article>`;
-        }).join('')}
-      </div>` : `<p class="text-sm text-zinc-400">Aucun service publié pour le moment sur Ivoire.pro.</p>`}
-    </section>
-
-    <!-- 4. GRILLE DE PROJETS / PORTFOLIO + ARBRE BINAIRE (0 & 1) -->
+    <!-- 3. GRILLE DE PROJETS / PORTFOLIO + ARBRE BINAIRE (0 & 1) -->
     <section id="projets" class="relative mb-24">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
         <div>
@@ -392,7 +455,7 @@ export default async function handler(req, res) {
                 <p class="project-summary text-sm text-zinc-300 leading-relaxed clamp-3">${esc(p.description || '')}</p>
               </div>
               <div class="project-expanded-content hidden relative z-10 mt-5 pt-4 border-t border-white/15 space-y-4 cursor-default" onclick="event.stopPropagation()">
-                ${cover ? `<img src="${esc(cover)}" alt="" class="w-full h-56 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
+                ${cover ? `<img src="${esc(cover)}" alt="${esc(p.title || p.name || '')}" loading="lazy" decoding="async" class="w-full h-56 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
                 <p class="text-sm text-zinc-200 leading-relaxed">${esc(p.description || '')}</p>
                 <div class="flex items-center justify-between gap-3 pt-1">
                   ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir le projet →</a>` : '<span></span>'}
@@ -409,24 +472,75 @@ export default async function handler(req, res) {
       </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 5. COMPÉTENCES -->
-    <section id="competences" class="mb-24">
-      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Compétences</h2>
-      ${skills.length ? `
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        ${skills.map(sk => {
-          const skName = typeof sk === 'string' ? sk : (sk.name || '');
-          const skLevel = typeof sk === 'object' && sk.level ? sk.level : '';
-          return `
-          <div class="mirror-card p-5 flex items-center justify-between">
-            <span class="relative z-10 font-medium text-sm text-white">${esc(skName)}</span>
-            ${skLevel ? `<span class="relative z-10 text-xs font-mono-tech mirror-chrome-text">${esc(skLevel)}</span>` : ''}
-          </div>`;
-        }).join('')}
+    <!-- 4. COMPÉTENCES : ÉCHELLE CHRONOLOGIQUE-VERTICALE NEURONES / BILLES -->
+    <section id="competences" class="relative mb-24">
+      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-10">Compétences</h2>
+      ${skillGroups.length ? `
+      <div id="skills-neural-wrapper" class="relative py-6">
+        <canvas id="skills-neural-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <div class="relative z-10 space-y-10">
+          ${skillGroups.map((grp) => {
+            const isLeft = grp.side === 'left';
+            return `
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="${isLeft ? 'md:col-span-5 md:col-start-1 md:text-right' : 'hidden md:block md:col-span-5'}">
+                ${isLeft ? `
+                <div class="mirror-card p-5 inline-block w-full text-left md:text-right">
+                  <div class="relative z-10">
+                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text mb-3">${esc(grp.category)}</p>
+                    <div class="flex flex-wrap gap-2 md:justify-end">
+                      ${grp.items.map((sk) => `
+                        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs sm:text-sm text-white">
+                          ${esc(sk.name)}${sk.level ? ` <span class="text-zinc-400 font-mono-tech text-[11px]">• ${esc(sk.level)}</span>` : ''}
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>` : ''}
+              </div>
+
+              <div class="hidden md:flex md:col-span-2 justify-center items-center">
+                <span class="w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,0.85)] border border-zinc-300"></span>
+              </div>
+
+              <div class="${!isLeft ? 'md:col-span-5 md:col-start-8 md:text-left' : 'hidden md:block md:col-span-5'}">
+                ${!isLeft ? `
+                <div class="mirror-card p-5 inline-block w-full text-left">
+                  <div class="relative z-10">
+                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text mb-3">${esc(grp.category)}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${grp.items.map((sk) => `
+                        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs sm:text-sm text-white">
+                          ${esc(sk.name)}${sk.level ? ` <span class="text-zinc-400 font-mono-tech text-[11px]">• ${esc(sk.level)}</span>` : ''}
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>` : ''}
+              </div>
+
+              <!-- Mobile : même rendu lisible aligné -->
+              <div class="md:hidden col-span-1">
+                <div class="mirror-card p-5 text-left">
+                  <div class="relative z-10">
+                    <p class="text-xs font-mono-tech uppercase tracking-wider mirror-chrome-text mb-3">${esc(grp.category)}</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${grp.items.map((sk) => `
+                        <span class="px-3 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs text-white">
+                          ${esc(sk.name)}${sk.level ? ` <span class="text-zinc-400 font-mono-tech text-[11px]">• ${esc(sk.level)}</span>` : ''}
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
       </div>` : `<p class="text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
     </section>
 
-    <!-- 6. PARCOURS EXPÉRIENCES & FORMATIONS -->
+    <!-- 5. PARCOURS EXPÉRIENCES & FORMATIONS -->
     <section id="parcours" class="mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Parcours : Expériences &amp; Formations</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -455,6 +569,79 @@ export default async function handler(req, res) {
       </div>
     </section>
 
+    <!-- 6. CONSTRUIRE ENSEMBLE (SERVICES + RDV / AUTRE SERVICE + MAIL / WHATSAPP / TELEGRAM) -->
+    <section id="construisons-ensemble" class="mb-24">
+      <div class="mirror-card p-6 sm:p-8 space-y-6">
+        <div class="relative z-10 space-y-2">
+          <h2 class="font-display text-2xl sm:text-4xl font-bold">Construisons ensemble</h2>
+          <p class="text-sm sm:text-base text-zinc-200 leading-relaxed">
+            Le main and manus, ici l'idee c'est vous, les mains c'est moi votre (craftwoman)
+          </p>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          ${services.map((s) => {
+            const priceStr = formatPrice(s);
+            return `
+            <article class="mirror-card p-5 flex flex-col justify-between !rounded-2xl">
+              <div class="relative z-10">
+                ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
+                <h3 class="font-display text-lg font-bold mt-1 mb-2">${esc(s.name)}</h3>
+                <p class="text-sm text-zinc-300 clamp-3 mb-4">${esc(s.description || '')}</p>
+              </div>
+              <div class="relative z-10 pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                <span class="text-xs font-mono-tech font-bold mirror-chrome-text">${priceStr}</span>
+                <button type="button" onclick="selectServiceForBooking(${JSON.stringify(s.name || '').replace(/"/g, '&quot;')})" class="mercury-pill-btn px-4 py-1.5 text-xs">
+                  Prendre RDV
+                </button>
+              </div>
+            </article>`;
+          }).join('')}
+
+          <article class="mirror-card p-5 flex flex-col justify-between !rounded-2xl border border-white/25">
+            <div class="relative z-10">
+              <span class="text-xs font-mono-tech text-zinc-400">Sur mesure</span>
+              <h3 class="font-display text-lg font-bold mt-1 mb-2">Autre service</h3>
+              <p class="text-sm text-zinc-300 mb-4">Proposez votre propre idée ou besoin spécifique avec tous les détails.</p>
+            </div>
+            <div class="relative z-10 pt-3 border-t border-white/10 flex justify-end">
+              <button type="button" onclick="selectCustomService()" class="mercury-pill-btn px-4 py-1.5 text-xs">
+                Demander ce service
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div id="service-booking-box" class="relative z-10 pt-6 border-t border-white/15 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="selected-service-label" class="text-sm font-mono-tech mirror-chrome-text">
+              Sélectionnez un service ou « Autre service »
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input id="booking-client-name" type="text" placeholder="Votre nom" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+            <input id="booking-slot" type="text" placeholder="Date / créneau souhaité" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          </div>
+          <div id="custom-service-wrap" class="hidden">
+            <input id="custom-service-title" type="text" placeholder="Titre de votre service demandé" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          </div>
+          <textarea id="booking-messages" rows="4" placeholder="Ajoutez tous vos messages et détails..." class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" onclick="dispatchBooking('mail')" class="mercury-pill-btn px-5 py-2.5 text-xs sm:text-sm">
+              Envoyer par mail
+            </button>
+            <button type="button" onclick="dispatchBooking('whatsapp')" class="mercury-pill-btn px-5 py-2.5 text-xs sm:text-sm">
+              Continuer sur WhatsApp
+            </button>
+            <button type="button" onclick="dispatchBooking('telegram')" class="mercury-pill-btn px-5 py-2.5 text-xs sm:text-sm">
+              Continuer sur Telegram
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 7. BLOG / ARTICLES -->
     <section id="blog" class="mb-24">
       <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Articles &amp; Blog</h2>
@@ -469,7 +656,7 @@ export default async function handler(req, res) {
               <p class="blog-excerpt text-sm text-zinc-300 leading-relaxed clamp-3">${esc(post.excerpt || '')}</p>
             </div>
             <div class="blog-full-content hidden relative z-10 mt-4 pt-4 border-t border-white/15 space-y-3 cursor-default" onclick="event.stopPropagation()">
-              ${img ? `<img src="${esc(img)}" alt="" class="w-full h-44 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
+              ${img ? `<img src="${esc(img)}" alt="${esc(post.title || '')}" loading="lazy" decoding="async" class="w-full h-44 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
               <p class="text-sm text-zinc-200 leading-relaxed">${esc(post.excerpt || '')}</p>
               <div class="flex justify-end">
                 <button type="button" onclick="collapseBlogCard(event, ${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
@@ -520,10 +707,10 @@ export default async function handler(req, res) {
           ${headline ? `<p class="text-xs text-zinc-400 italic">${esc(headline)}</p>` : ''}
         </div>
         <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
-          <a href="#services" class="hover:text-white">Services</a>
           <a href="#projets" class="hover:text-white">Projets</a>
           <a href="#competences" class="hover:text-white">Compétences</a>
           <a href="#parcours" class="hover:text-white">Parcours</a>
+          <a href="#construisons-ensemble" class="hover:text-white">Construisons ensemble</a>
           <a href="#blog" class="hover:text-white">Blog</a>
           ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
             <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
@@ -544,50 +731,64 @@ export default async function handler(req, res) {
     <span>WhatsApp</span>
   </a>` : ''}
 
-  <!-- SCRIPT VIVANT : REFLET CAT-EYE + ARBRE BINAIRE (0 & 1) + POUSSIÈRE ARGENTÉE + FORMULAIRE + BEACON -->
   <script>
+    const CONTACT_EMAIL = ${JSON.stringify(email || '')};
+    const CONTACT_WHATSAPP = ${JSON.stringify(whatsappLink || '')};
+    const TELEGRAM_BOT_URL = ${JSON.stringify(TELEGRAM_BOT_URL)};
+
+    const isMobileDevice = window.matchMedia('(max-width: 767px)').matches;
+    let isPageVisible = !document.hidden;
+    document.addEventListener('visibilitychange', () => {
+      isPageVisible = !document.hidden;
+    });
+
     const rootEl = document.documentElement;
     const allMirrorCards = document.querySelectorAll('.mirror-card');
     let targetSweep = 48;
     let currentSweep = 48;
     let lastMoveTime = Date.now();
 
-    window.addEventListener('pointermove', (e) => {
-      lastMoveTime = Date.now();
-      targetSweep = (e.clientX / Math.max(1, window.innerWidth)) * 100;
-      allMirrorCards.forEach(card => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--card-x', \`\${e.clientX - rect.left}px\`);
-        card.style.setProperty('--card-y', \`\${e.clientY - rect.top}px\`);
-      });
-    });
+    if (!isMobileDevice) {
+      window.addEventListener('pointermove', (e) => {
+        lastMoveTime = Date.now();
+        targetSweep = (e.clientX / Math.max(1, window.innerWidth)) * 100;
+        allMirrorCards.forEach(card => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--card-x', \`\${e.clientX - rect.left}px\`);
+          card.style.setProperty('--card-y', \`\${e.clientY - rect.top}px\`);
+        });
+      }, { passive: true });
+    }
 
     function animateChromeSweep() {
-      if (Date.now() - lastMoveTime > 2400) {
-        targetSweep = 50 + Math.sin(Date.now() * 0.0012) * 26;
+      if (isPageVisible) {
+        if (Date.now() - lastMoveTime > 2400) {
+          targetSweep = 50 + Math.sin(Date.now() * 0.0012) * 26;
+        }
+        currentSweep += (targetSweep - currentSweep) * 0.1;
+        const angle = Math.round(112 + (currentSweep - 50) * 0.9);
+        rootEl.style.setProperty('--sweep-pos', \`\${Math.round(currentSweep)}%\`);
+        rootEl.style.setProperty('--light-angle', \`\${angle}deg\`);
       }
-      currentSweep += (targetSweep - currentSweep) * 0.1;
-      const angle = Math.round(112 + (currentSweep - 50) * 0.9);
-      rootEl.style.setProperty('--sweep-pos', \`\${Math.round(currentSweep)}%\`);
-      rootEl.style.setProperty('--light-angle', \`\${angle}deg\`);
       requestAnimationFrame(animateChromeSweep);
     }
     requestAnimationFrame(animateChromeSweep);
 
+    // Arbre binaire (0 & 1) sur les projets
     const treeCanvas = document.getElementById('binary-tree-canvas');
     const treeCtx = treeCanvas ? treeCanvas.getContext('2d') : null;
     const treeWrapper = document.getElementById('binary-tree-wrapper');
 
     function resizeTreeCanvas() {
       if (!treeWrapper || !treeCanvas || !treeCtx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
       const rect = treeWrapper.getBoundingClientRect();
       treeCanvas.width = Math.max(1, rect.width) * dpr;
       treeCanvas.height = Math.max(1, rect.height) * dpr;
       treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    window.addEventListener('resize', resizeTreeCanvas);
+    window.addEventListener('resize', resizeTreeCanvas, { passive: true });
     resizeTreeCanvas();
 
     function drawBit(ctx, bit, x, y, size, alpha, bright) {
@@ -624,82 +825,141 @@ export default async function handler(req, res) {
     }
 
     function renderBinaryTree(timeMs) {
-      if (!treeWrapper || !treeCanvas || !treeCtx) return;
-      const w = treeWrapper.clientWidth;
-      const h = treeWrapper.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (treeCanvas.height !== Math.round(h * dpr) || treeCanvas.width !== Math.round(w * dpr)) {
-        resizeTreeCanvas();
+      if (isPageVisible && treeWrapper && treeCanvas && treeCtx) {
+        const w = treeWrapper.clientWidth;
+        const h = treeWrapper.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+        if (treeCanvas.height !== Math.round(h * dpr) || treeCanvas.width !== Math.round(w * dpr)) {
+          resizeTreeCanvas();
+        }
+        treeCtx.clearRect(0, 0, w, h);
+        const t = timeMs * 0.001;
+        const isMobile = w < 768;
+        const trunkX = isMobile ? 20 : w * 0.5;
+        const topY = 24;
+        const collarY = h - 78;
+        const bottomY = h - 8;
+        const trunkAmp = isMobile ? 9 : 19;
+
+        let stepCount = 0;
+        for (let y = topY; y <= collarY; y += (isMobile ? 22 : 17)) {
+          stepCount++;
+          const downRatio = (y - topY) / Math.max(1, collarY - topY);
+          const localAmp = trunkAmp * (0.85 + Math.pow(downRatio, 2.2) * 0.6);
+          const phase = y * 0.034 - t * 2.5;
+          const sinV = Math.sin(phase);
+          const cosV = Math.cos(phase);
+          const x1 = trunkX + sinV * localAmp;
+          const x2 = trunkX - sinV * localAmp;
+          const bitA = (stepCount % 2 === 0) ? '1' : '0';
+          const bitB = (stepCount % 2 === 0) ? '0' : '1';
+          drawBit(treeCtx, bitA, x1, y, Math.round(10 + (cosV + 1) * 1.5), 0.36 + (cosV + 1) * 0.32, cosV > 0.25);
+          drawBit(treeCtx, bitB, x2, y, Math.round(10 + (-cosV + 1) * 1.5), 0.36 + (-cosV + 1) * 0.32, -cosV > 0.25);
+        }
+
+        const spread = isMobile ? 76 : Math.min(230, w * 0.22);
+        const roots = [
+          { endX: trunkX - spread, endY: bottomY - 6, cpX: trunkX - spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 1.1 },
+          { endX: trunkX + spread, endY: bottomY - 6, cpX: trunkX + spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 4.9 },
+          { endX: trunkX, endY: bottomY + 2, cpX: trunkX + 4, cpY: collarY + 34, amp: 4, count: 10, seed: 6.1 }
+        ];
+        roots.forEach(r => {
+          drawBinaryCurve(
+            treeCtx,
+            { x: trunkX, y: collarY - 4 },
+            { x: r.cpX, y: r.cpY },
+            { x: r.endX, y: r.endY },
+            r.count,
+            t * 0.85,
+            r.amp,
+            9,
+            9,
+            r.seed
+          );
+        });
+
+        const wrapperRect = treeWrapper.getBoundingClientRect();
+        const cards = document.querySelectorAll('.project-leaf-card');
+        cards.forEach((card, idx) => {
+          if (card.classList.contains('card-expanded-full')) return;
+          const cRect = card.getBoundingClientRect();
+          const cardCenterX = (cRect.left - wrapperRect.left) + cRect.width * 0.5;
+          const isLeftOfTrunk = !isMobile && cardCenterX < trunkX;
+          const leafY = (cRect.top - wrapperRect.top) + Math.min(72, cRect.height * 0.3);
+          const startX = trunkX;
+          const startY = Math.min(collarY - 20, leafY + 42);
+          const endX = isMobile
+            ? (cRect.left - wrapperRect.left) + 6
+            : (isLeftOfTrunk ? (cRect.right - wrapperRect.left) : (cRect.left - wrapperRect.left));
+          const endY = leafY;
+          const cpX = (startX + endX) * 0.5;
+          const cpY = endY - 14;
+          drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, 5, 11, 10, idx * 1.7);
+          drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, -5, 11, 10, idx * 1.7 + Math.PI);
+        });
       }
-      treeCtx.clearRect(0, 0, w, h);
-      const t = timeMs * 0.001;
-      const isMobile = w < 768;
-      const trunkX = isMobile ? 20 : w * 0.5;
-      const topY = 24;
-      const collarY = h - 78;
-      const bottomY = h - 8;
-      const trunkAmp = isMobile ? 9 : 19;
-
-      let stepCount = 0;
-      for (let y = topY; y <= collarY; y += 17) {
-        stepCount++;
-        const downRatio = (y - topY) / Math.max(1, collarY - topY);
-        const localAmp = trunkAmp * (0.85 + Math.pow(downRatio, 2.2) * 0.6);
-        const phase = y * 0.034 - t * 2.5;
-        const sinV = Math.sin(phase);
-        const cosV = Math.cos(phase);
-        const x1 = trunkX + sinV * localAmp;
-        const x2 = trunkX - sinV * localAmp;
-        const bitA = (stepCount % 2 === 0) ? '1' : '0';
-        const bitB = (stepCount % 2 === 0) ? '0' : '1';
-        drawBit(treeCtx, bitA, x1, y, Math.round(10 + (cosV + 1) * 1.5), 0.36 + (cosV + 1) * 0.32, cosV > 0.25);
-        drawBit(treeCtx, bitB, x2, y, Math.round(10 + (-cosV + 1) * 1.5), 0.36 + (-cosV + 1) * 0.32, -cosV > 0.25);
-      }
-
-      const spread = isMobile ? 76 : Math.min(230, w * 0.22);
-      const roots = [
-        { endX: trunkX - spread, endY: bottomY - 6, cpX: trunkX - spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 1.1 },
-        { endX: trunkX + spread, endY: bottomY - 6, cpX: trunkX + spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 4.9 },
-        { endX: trunkX, endY: bottomY + 2, cpX: trunkX + 4, cpY: collarY + 34, amp: 4, count: 10, seed: 6.1 }
-      ];
-      roots.forEach(r => {
-        drawBinaryCurve(
-          treeCtx,
-          { x: trunkX, y: collarY - 4 },
-          { x: r.cpX, y: r.cpY },
-          { x: r.endX, y: r.endY },
-          r.count,
-          t * 0.85,
-          r.amp,
-          9,
-          9,
-          r.seed
-        );
-      });
-
-      const wrapperRect = treeWrapper.getBoundingClientRect();
-      const cards = document.querySelectorAll('.project-leaf-card');
-      cards.forEach((card, idx) => {
-        if (card.classList.contains('card-expanded-full')) return;
-        const cRect = card.getBoundingClientRect();
-        const cardCenterX = (cRect.left - wrapperRect.left) + cRect.width * 0.5;
-        const isLeftOfTrunk = !isMobile && cardCenterX < trunkX;
-        const leafY = (cRect.top - wrapperRect.top) + Math.min(72, cRect.height * 0.3);
-        const startX = trunkX;
-        const startY = Math.min(collarY - 20, leafY + 42);
-        const endX = isMobile
-          ? (cRect.left - wrapperRect.left) + 6
-          : (isLeftOfTrunk ? (cRect.right - wrapperRect.left) : (cRect.left - wrapperRect.left));
-        const endY = leafY;
-        const cpX = (startX + endX) * 0.5;
-        const cpY = endY - 14;
-        drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, 5, 11, 10, idx * 1.7);
-        drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, -5, 11, 10, idx * 1.7 + Math.PI);
-      });
-
       requestAnimationFrame(renderBinaryTree);
     }
     requestAnimationFrame(renderBinaryTree);
+
+    // Échelle chronologique-verticale façon neurones / billes (sans chiffres binaires)
+    const neuralCanvas = document.getElementById('skills-neural-canvas');
+    const neuralCtx = neuralCanvas ? neuralCanvas.getContext('2d') : null;
+    const neuralWrapper = document.getElementById('skills-neural-wrapper');
+
+    function resizeNeuralCanvas() {
+      if (!neuralWrapper || !neuralCanvas || !neuralCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+      const rect = neuralWrapper.getBoundingClientRect();
+      neuralCanvas.width = Math.max(1, rect.width) * dpr;
+      neuralCanvas.height = Math.max(1, rect.height) * dpr;
+      neuralCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeNeuralCanvas, { passive: true });
+    resizeNeuralCanvas();
+
+    function renderSkillsNeural(timeMs) {
+      if (isPageVisible && neuralWrapper && neuralCanvas && neuralCtx) {
+        const w = neuralWrapper.clientWidth;
+        const h = neuralWrapper.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
+        if (neuralCanvas.height !== Math.round(h * dpr) || neuralCanvas.width !== Math.round(w * dpr)) {
+          resizeNeuralCanvas();
+        }
+        neuralCtx.clearRect(0, 0, w, h);
+        const t = timeMs * 0.0014;
+        const centerX = w * 0.5;
+        const stepY = isMobileDevice ? 22 : 16;
+
+        for (let y = 12; y <= h - 12; y += stepY) {
+          const phase = y * 0.032 - t;
+          const waveX = Math.sin(phase) * (isMobileDevice ? 8 : 16);
+          const waveX2 = -Math.sin(phase) * (isMobileDevice ? 8 : 16);
+          const r = 2.6 + Math.cos(phase) * 0.9;
+
+          neuralCtx.save();
+          neuralCtx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
+          neuralCtx.lineWidth = 1;
+          neuralCtx.beginPath();
+          neuralCtx.moveTo(centerX + waveX, y);
+          neuralCtx.lineTo(centerX + waveX2, y);
+          neuralCtx.stroke();
+
+          neuralCtx.fillStyle = '#FFFFFF';
+          neuralCtx.beginPath();
+          neuralCtx.arc(centerX + waveX, y, Math.max(1.5, r), 0, Math.PI * 2);
+          neuralCtx.fill();
+
+          neuralCtx.fillStyle = '#94A3B8';
+          neuralCtx.beginPath();
+          neuralCtx.arc(centerX + waveX2, y, Math.max(1.5, r), 0, Math.PI * 2);
+          neuralCtx.fill();
+          neuralCtx.restore();
+        }
+      }
+      requestAnimationFrame(renderSkillsNeural);
+    }
+    requestAnimationFrame(renderSkillsNeural);
 
     // Poussière argentée au clic sur Réduire
     const dustCanvas = document.getElementById('dust-dissipation-canvas');
@@ -708,18 +968,19 @@ export default async function handler(req, res) {
 
     function resizeDustCanvas() {
       if (!dustCanvas || !dustCtx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
       dustCanvas.width = window.innerWidth * dpr;
       dustCanvas.height = window.innerHeight * dpr;
       dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener('resize', resizeDustCanvas);
+    window.addEventListener('resize', resizeDustCanvas, { passive: true });
     resizeDustCanvas();
 
     function emitSilverDust(element) {
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      for (let i = 0; i < 150; i++) {
+      const count = isMobileDevice ? 70 : 150;
+      for (let i = 0; i < count; i++) {
         dustParticles.push({
           x: rect.left + Math.random() * rect.width,
           y: rect.top + Math.random() * rect.height,
@@ -734,7 +995,7 @@ export default async function handler(req, res) {
     }
 
     function animateDust() {
-      if (dustCtx) {
+      if (isPageVisible && dustCtx && dustParticles.length > 0) {
         dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         for (let i = dustParticles.length - 1; i >= 0; i--) {
           const p = dustParticles[i];
@@ -754,6 +1015,8 @@ export default async function handler(req, res) {
           dustCtx.fill();
           dustCtx.restore();
         }
+      } else if (dustCtx && dustParticles.length === 0) {
+        dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       }
       requestAnimationFrame(animateDust);
     }
@@ -835,6 +1098,63 @@ export default async function handler(req, res) {
       if (full) full.classList.add('hidden');
       if (foot) foot.classList.remove('hidden');
       if (exc) exc.classList.remove('hidden');
+    }
+
+    // Construisons ensemble : RDV ou Autre service -> Mail / WhatsApp / Telegram
+    let bookingMode = 'rdv';
+    let selectedServiceName = '';
+
+    function selectServiceForBooking(serviceName) {
+      bookingMode = 'rdv';
+      selectedServiceName = serviceName || '';
+      const wrap = document.getElementById('custom-service-wrap');
+      const label = document.getElementById('selected-service-label');
+      if (wrap) wrap.classList.add('hidden');
+      if (label) label.textContent = \`RDV — \${selectedServiceName}\`;
+      document.getElementById('service-booking-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function selectCustomService() {
+      bookingMode = 'custom';
+      selectedServiceName = 'Autre service';
+      const wrap = document.getElementById('custom-service-wrap');
+      const label = document.getElementById('selected-service-label');
+      if (wrap) wrap.classList.remove('hidden');
+      if (label) label.textContent = 'Autre service — Demande personnalisée';
+      document.getElementById('service-booking-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function buildBookingSummary() {
+      const clientName = document.getElementById('booking-client-name')?.value?.trim() || '';
+      const slot = document.getElementById('booking-slot')?.value?.trim() || '';
+      const customTitle = document.getElementById('custom-service-title')?.value?.trim() || '';
+      const msgs = document.getElementById('booking-messages')?.value?.trim() || '';
+      const serviceLabel = bookingMode === 'custom' ? (customTitle || 'Autre service') : (selectedServiceName || 'Service');
+      return [
+        \`Service : \${serviceLabel}\`,
+        clientName ? \`Nom : \${clientName}\` : '',
+        slot ? \`Créneau : \${slot}\` : '',
+        msgs ? \`Détails : \${msgs}\` : ''
+      ].filter(Boolean).join('\\n');
+    }
+
+    function dispatchBooking(channel) {
+      const summary = buildBookingSummary();
+      const encoded = encodeURIComponent(summary);
+      if (channel === 'mail') {
+        const subject = encodeURIComponent('Construisons ensemble');
+        window.location.href = \`mailto:\${CONTACT_EMAIL}?subject=\${subject}&body=\${encoded}\`;
+        return;
+      }
+      if (channel === 'whatsapp') {
+        const baseWa = CONTACT_WHATSAPP || 'https://wa.me/';
+        const sep = baseWa.includes('?') ? '&' : '?';
+        window.open(\`\${baseWa}\${sep}text=\${encoded}\`, '_blank', 'noopener');
+        return;
+      }
+      if (channel === 'telegram') {
+        window.open(\`\${TELEGRAM_BOT_URL}?text=\${encoded}\`, '_blank', 'noopener');
+      }
     }
 
     navigator.sendBeacon(

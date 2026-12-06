@@ -1,1203 +1,739 @@
-<!DOCTYPE html><html lang="fr" class="scroll-smooth"><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ profile.full_name }} — {{ profile.headline }}</title>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'obsidian-black': '#020203',
-        'resin-card': '#08090C',
-        'resin-elevated': '#111318',
-        'chrome-white': '#FFFFFF',
-        'chrome-silver': '#E2E8F0',
-        'chrome-slate': '#94A3B8',
-        'surface': '#020203',
-        'on-surface': '#FFFFFF',
-        'surface-container': '#08090C',
-        'on-surface-container': '#E2E8F0',
-        'surface-container-high': '#111318',
-        'on-surface-variant': '#94A3B8',
-        'primary': '#E2E8F0',
-        'on-primary': '#020203',
-        'secondary': '#94A3B8',
-        'on-secondary': '#020203',
-        'outline': '#94A3B8',
-        'outline-variant': '#2B3137',
-        'error': '#FFB4AB',
-        'on-error': '#410002',
-        'success': '#A6F4C5',
-        'on-success': '#020203',
-      },
-      borderRadius: {
-        'sm': '6px',
-        'DEFAULT': '12px',
-        'md': '16px',
-        'lg': '20px',
-        'xl': '28px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '24px',
-        'gutter-xl': '32px',
-        'section': '64px',
-        'page-margin': '32px',
-      },
-      fontFamily: {
-        'display': ['"Space Grotesk"', 'sans-serif'],
-        'headline': ['"Space Grotesk"', 'sans-serif'],
-        'title': ['"Space Grotesk"', 'sans-serif'],
-        'body': ['"Ubuntu"', 'sans-serif'],
-        'label': ['"Space Grotesk"', 'sans-serif'],
-        'mono': ['"Space Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
-        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
-        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
-        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
-        'mono-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'state-change': '150ms',
-        'surface-enter': '320ms',
-        'surface-exit': '220ms',
-        'chrome-sweep': '450ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'surface-exit': '0ms',
-        'chrome-sweep': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
-        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
-        'chrome-sweep': 'ease-out',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;family=Syne:wght@600;700;800&amp;family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
-    <style>
-        /* ==========================================================================
-           VARIABLES & FOND VERNIS GEL NOIR LAQUÉ (#020203)
-           ========================================================================== */
-        :root {
-            --sweep-pos: 45%;
-            --light-angle: 125deg;
-            --bg-obsidian: #020203;
-        }
-        body {
-            font-family: 'Plus Jakarta Sans', 'Ubuntu', sans-serif;
-            background-color: var(--bg-obsidian);
-            color: #FFFFFF;
-            overflow-x: hidden;
-            background-image:
-                radial-gradient(ellipse 85% 45% at 50% -6%, rgba(255, 255, 255, 0.08) 0%, transparent 72%),
-                radial-gradient(circle at 84% 20%, rgba(226, 232, 240, 0.07) 0%, transparent 48%);
-        }
-        .font-display {
-            font-family: 'Syne', 'Space Grotesk', sans-serif;
-        }
-        .font-mono-tech {
-            font-family: 'JetBrains Mono', 'Space Mono', monospace;
-        }
-        /* ==========================================================================
-           TYPOGRAPHIE & BOUTONS CHROME LIQUIDE / MERCURE POLI
-           ========================================================================== */
-        .mirror-chrome-text {
-            background: linear-gradient(
-                var(--light-angle),
-                #FFFFFF 0%,
-                #E2E8F0 24%,
-                #94A3B8 46%,
-                #FFFFFF 52%,
-                #E2E8F0 75%,
-                #94A3B8 100%
-            );
-            background-size: 220% 220%;
-            background-position: var(--sweep-pos) 50%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        .mercury-pill-btn {
-            position: relative;
-            background: linear-gradient(
-                var(--light-angle),
-                #FFFFFF 0%,
-                #E2E8F0 28%,
-                #94A3B8 50%,
-                #FFFFFF 56%,
-                #E2E8F0 85%,
-                #FFFFFF 100%
-            );
-            background-size: 200% 200%;
-            background-position: var(--sweep-pos) 50%;
-            color: #020203;
-            font-weight: 700;
-            border-radius: 9999px;
-            box-shadow:
-                inset 0 1.5px 1px #FFFFFF,
-                inset 0 -2px 3px rgba(15, 23, 42, 0.45),
-                0 10px 26px -6px rgba(255, 255, 255, 0.28);
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-        }
-        .mercury-pill-btn:hover {
-            transform: translateY(-1px) scale(1.02);
-            box-shadow:
-                inset 0 1.5px 1px #FFFFFF,
-                inset 0 -2px 3px rgba(15, 23, 42, 0.45),
-                0 14px 32px -4px rgba(255, 255, 255, 0.42);
-        }
-        /* ==========================================================================
-           CARTES RÉSINE OBSIDIENNE LAQUÉE AVEC REFLET SPÉCULAIRE
-           ========================================================================== */
-        .mirror-card {
-            position: relative;
-            border-radius: 1.6rem;
-            background: linear-gradient(155deg, #121318 0%, #060608 50%, #020203 100%);
-            border: 1.5px solid transparent;
-            background-clip: padding-box;
-            box-shadow:
-                inset 0 1.5px 0 rgba(255, 255, 255, 0.52),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-                inset 0 14px 28px -12px rgba(255, 255, 255, 0.14),
-                0 24px 48px -14px rgba(0, 0, 0, 0.96);
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
-            overflow: hidden;
-        }
-        .mirror-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            padding: 1.5px;
-            background: linear-gradient(
-                var(--light-angle),
-                rgba(255, 255, 255, 0.82) 0%,
-                rgba(255, 255, 255, 0.12) 30%,
-                rgba(226, 232, 240, 0.3) 52%,
-                rgba(255, 255, 255, 0.08) 74%,
-                rgba(255, 255, 255, 0.72) 100%
-            );
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            pointer-events: none;
-            z-index: 2;
-        }
-        .mirror-card::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background: radial-gradient(
-                360px circle at var(--card-x, 50%) var(--card-y, 50%),
-                rgba(255, 255, 255, 0.15),
-                rgba(226, 232, 240, 0.04) 45%,
-                transparent 72%
-            );
-            pointer-events: none;
-            z-index: 1;
-        }
-        .mirror-card:hover {
-            transform: translateY(-3px);
-            box-shadow:
-                inset 0 2px 1px rgba(255, 255, 255, 0.78),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.2),
-                inset 0 18px 34px -10px rgba(255, 255, 255, 0.2),
-                0 30px 58px -14px rgba(0, 0, 0, 0.98);
-        }
-        /* ==========================================================================
-           GOUTTES 3D VERNIS MAGNÉTIQUE CHROME / MIROIR
-           ========================================================================== */
-        .magnetic-drop-3d {
-            position: relative;
-            border-radius: 50%;
-            background:
-                radial-gradient(ellipse 130% 60% at 50% 108%, rgba(255, 255, 255, 0.42) 0%, rgba(148, 163, 184, 0.14) 40%, transparent 66%),
-                radial-gradient(circle at 35% 30%, #3F3F46 0%, #121216 45%, #020203 88%);
-            box-shadow:
-                inset 0 2px 3px rgba(255, 255, 255, 0.9),
-                inset 0 -2px 6px rgba(255, 255, 255, 0.25),
-                0 20px 38px -10px rgba(0, 0, 0, 0.95);
-            overflow: hidden;
-        }
-        .magnetic-drop-3d::before {
-            content: "";
-            position: absolute;
-            top: 13%;
-            left: 18%;
-            width: 35%;
-            height: 15%;
-            border-radius: 50%;
-            background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.15) 100%);
-            transform: rotate(-24deg);
-        }
-        /* ==========================================================================
-           PORTRAIT SANS CADRE À DROITE : FONDU DOUX DANS #020203 (SANS EFFET)
-           ========================================================================== */
-        .portrait-clean-mask {
-            position: relative;
-            width: 100%;
-            max-width: 440px;
-            height: 480px;
-            margin-left: auto;
-            margin-right: auto;
-            -webkit-mask-image:
-                radial-gradient(ellipse 68% 66% at 50% 44%, #000000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 96%),
-                linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000000 14%, #000000 72%, transparent 98%),
-                linear-gradient(to right, transparent 0%, #000000 16%, #000000 84%, transparent 100%);
-            -webkit-mask-composite: source-in;
-            mask-image:
-                radial-gradient(ellipse 68% 66% at 50% 44%, #000000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 96%),
-                linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000000 14%, #000000 72%, transparent 98%),
-                linear-gradient(to right, transparent 0%, #000000 16%, #000000 84%, transparent 100%);
-            mask-composite: intersect;
-        }
-        .portrait-photo {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 16%;
-            display: block;
-        }
-        /* ==========================================================================
-           CARTE DÉVELOPPÉE SUR PLACE
-           ========================================================================== */
-        .card-expanded-full {
-            grid-column: 1 / -1 !important;
-            z-index: 25;
-            box-shadow:
-                inset 0 2px 1px rgba(255, 255, 255, 0.88),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.25),
-                0 34px 72px -12px rgba(0, 0, 0, 0.99) !important;
-        }
-        /* ==========================================================================
-           BLOG : CARTES DE TAILLE STRICTEMENT IDENTIQUE
-           ========================================================================== */
-        .blog-uniform-card {
-            height: 295px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .blog-uniform-card.card-expanded-full {
-            height: auto;
-            min-height: 295px;
-            display: block;
-        }
-        .blog-clamp-3 {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-    </style>
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Chargement…</title></head>
+<body>
+<script>
+(async function () {
+  const BASE = 'https://ivoire.pro/api/v1/site';
+  const PK = 'ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL';
+  const headers = { Authorization: `Bearer ${PK}` };
+
+  const fetchEndpoint = async (path) => {
+    try {
+      const r = await fetch(`${BASE}${path}`, { headers });
+      if (!r.ok) return null;
+      const json = await r.json();
+      return json.data ?? json;
+    } catch {
+      return null;
+    }
+  };
+
+  const [
+    profileData, servicesData, projectsData, skillsData, expData, eduData, postsData
+  ] = await Promise.all([
+    fetchEndpoint('/profile'),
+    fetchEndpoint('/services'),
+    fetchEndpoint('/projects'),
+    fetchEndpoint('/skills'),
+    fetchEndpoint('/experiences'),
+    fetchEndpoint('/educations'),
+    fetchEndpoint('/posts?per_page=6')
+  ]);
+
+  const profile = profileData?.profile || {};
+  const contact = profileData?.contact || {};
+  const socials = contact.socials || {};
+  const services = Array.isArray(servicesData) ? servicesData : (Array.isArray(profileData?.services) ? profileData.services : []);
+  const projects = Array.isArray(projectsData) ? projectsData : [];
+  const skills = Array.isArray(skillsData) ? skillsData : (Array.isArray(profileData?.skills) ? profileData.skills : []);
+  const experiences = Array.isArray(expData) ? expData : [];
+  const educations = Array.isArray(eduData) ? eduData : [];
+  const posts = Array.isArray(postsData?.data || postsData) ? (postsData?.data || postsData) : [];
+
+  const fullName = profile.full_name || '';
+  const headline = profile.headline || '';
+  const bioHtml = profile.bio || '';
+  const photoUrl = profile.photo_url || '';
+  const cvUrl = profile.cv_url || '';
+  const city = profile.location?.city || '';
+  const countryCode = profile.location?.country_code || '';
+  const locationLabel = [city, countryCode].filter(Boolean).join(', ');
+  const whatsappLink = contact.whatsapp_link || '';
+  const email = contact.email || '';
+  const phone = contact.phone || '';
+
+  const esc = (v) => String(v ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const formatPrice = (s) => {
+    if (s.price_display) return esc(s.price_display);
+    if (s.price !== undefined && s.price !== null && s.price !== '') {
+      const amount = Number(s.price).toLocaleString('fr-FR');
+      const curr = s.currency === 'XOF' ? 'FCFA' : (s.currency || 'FCFA');
+      const unit = s.unit ? ` / ${esc(s.unit)}` : '';
+      return `${amount} ${esc(curr)}${unit}`;
+    }
+    return '';
+  };
+
+  const html = `<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${esc(fullName)}${headline ? ` — ${esc(headline)}` : ''}</title>
+  <meta name="description" content="Organisatrice GDG Cloud Abidjan et Women Techmakers (WTM) Ambassador. Je conçois des architectures logicielles robustes, des systèmes embarqués Edge AI & IoT.">
+  <link rel="canonical" href="https://teya-ama.ivoire.pro/">
+  <script type="application/ld+json">
+  {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Teya Ama Phoebé",
+      "jobTitle": "Développeuse Fullstack",
+      "description": "Organisatrice GDG Cloud Abidjan et Women Techmakers (WTM) Ambassador. Je conçois des architectures logicielles robustes, des systèmes embarqués Edge AI & IoT et des programmes techniques à fort",
+      "inLanguage": "fr",
+      "url": "https://teya-ama.ivoire.pro",
+      "image": "https://ivoire.pro/storage/163/01M8XG81EB8QCAS3G3FA5TZ2ZB.jpg"
+  }
+  <\/script>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --sweep-pos: 45%; --light-angle: 125deg; --bg-obsidian: #020203; }
+    body {
+      font-family: "Times New Roman", Times, Georgia, serif;
+      background-color: var(--bg-obsidian);
+      color: #FFFFFF;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 85% 45% at 50% -6%, rgba(255, 255, 255, 0.08) 0%, transparent 72%),
+        radial-gradient(circle at 84% 20%, rgba(226, 232, 240, 0.07) 0%, transparent 48%);
+    }
+    .font-display { font-family: "Times New Roman", Times, Georgia, serif; letter-spacing: -0.015em; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .mirror-chrome-text {
+      background: linear-gradient(var(--light-angle), #FFFFFF 0%, #E2E8F0 24%, #94A3B8 46%, #FFFFFF 52%, #E2E8F0 75%, #94A3B8 100%);
+      background-size: 220% 220%;
+      background-position: var(--sweep-pos) 50%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .mercury-pill-btn {
+      position: relative;
+      background: linear-gradient(var(--light-angle), #FFFFFF 0%, #E2E8F0 28%, #94A3B8 50%, #FFFFFF 56%, #E2E8F0 85%, #FFFFFF 100%);
+      background-size: 200% 200%; background-position: var(--sweep-pos) 50%;
+      color: #020203; font-weight: 700; border-radius: 9999px;
+      box-shadow: inset 0 1.5px 1px #FFFFFF, inset 0 -2px 3px rgba(15, 23, 42, 0.45), 0 10px 26px -6px rgba(255, 255, 255, 0.28);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .mercury-pill-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: inset 0 1.5px 1px #FFFFFF, inset 0 -2px 3px rgba(15, 23, 42, 0.45), 0 14px 32px -4px rgba(255, 255, 255, 0.42);
+    }
+    .mirror-card {
+      position: relative; border-radius: 1.6rem;
+      background: linear-gradient(155deg, #121318 0%, #060608 50%, #020203 100%);
+      border: 1.5px solid transparent; background-clip: padding-box;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.52), inset 0 -1px 0 rgba(255, 255, 255, 0.12), inset 0 14px 28px -12px rgba(255, 255, 255, 0.14), 0 24px 48px -14px rgba(0, 0, 0, 0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      overflow: hidden;
+    }
+    .mirror-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+      background: linear-gradient(var(--light-angle), rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.12) 30%, rgba(226, 232, 240, 0.3) 52%, rgba(255, 255, 255, 0.08) 74%, rgba(255, 255, 255, 0.72) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; z-index: 2;
+    }
+    .mirror-card::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background: radial-gradient(360px circle at var(--card-x, 50%) var(--card-y, 50%), rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.06) 45%, transparent 72%);
+      pointer-events: none; z-index: 1;
+    }
+    .mirror-card:hover {
+      transform: translateY(-3px);
+      box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.78), inset 0 -1px 0 rgba(255, 255, 255, 0.2), inset 0 18px 34px -10px rgba(255, 255, 255, 0.2), 0 30px 58px -14px rgba(0, 0, 0, 0.98);
+    }
+    .magnetic-drop-3d {
+      position: relative; border-radius: 50%;
+      background: radial-gradient(ellipse 130% 60% at 50% 108%, rgba(255, 255, 255, 0.45) 0%, rgba(148, 163, 184, 0.16) 40%, transparent 66%), radial-gradient(circle at 35% 30%, #475569 0%, #121216 45%, #020203 88%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.9), inset 0 -2px 6px rgba(255, 255, 255, 0.25), 0 20px 38px -10px rgba(0, 0, 0, 0.95);
+      overflow: hidden;
+    }
+    .magnetic-drop-3d::before {
+      content: ""; position: absolute; top: 13%; left: 18%; width: 35%; height: 15%; border-radius: 50%;
+      background: linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.15) 100%);
+      transform: rotate(-24deg);
+    }
+    .portrait-clean-mask {
+      position: relative; width: 100%; max-width: 400px; height: 440px; margin-left: auto; margin-right: auto;
+      -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 44%, #000000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 96%), linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000000 14%, #000000 72%, transparent 98%), linear-gradient(to right, transparent 0%, #000000 16%, #000000 84%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image: radial-gradient(ellipse 68% 66% at 50% 44%, #000000 48%, rgba(0, 0, 0, 0.55) 74%, transparent 96%), linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0%, #000000 14%, #000000 72%, transparent 98%), linear-gradient(to right, transparent 0%, #000000 16%, #000000 84%, transparent 100%);
+      mask-composite: intersect;
+    }
+    .card-expanded-full { grid-column: 1 / -1 !important; z-index: 25; }
+    .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
 </head>
 <body class="antialiased selection:bg-white/25 selection:text-white">
-    <!-- Canvas global : animation de poussière argentée qui se dissipe au clic sur "← Retour" -->
-    <canvas id="dust-dissipation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
-    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-20">
-        <!-- ======================================================================
-             1. BARRE DE NAVIGATION SUPÉRIEURE SOBRE
-             ====================================================================== -->
-        <header id="top" class="sticky top-4 z-40 flex items-center justify-between px-4 sm:px-6 py-3 mb-12 rounded-full mirror-card !bg-black/85 backdrop-blur-xl">
-            <a href="#hero" class="relative z-10 flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full mirror-card flex items-center justify-center font-display font-bold text-sm">
-                    <span class="relative z-10 mirror-chrome-text tracking-wider">ΦBE</span>
-                </div>
-                <div class="flex flex-col">
-                    <span class="font-display font-bold tracking-tight text-sm sm:text-base text-white leading-none">
-                        {{ profile.full_name }}
-                    </span>
-                    <span class="text-[10px] font-mono-tech text-zinc-400 tracking-widest uppercase mt-0.5">
-                        {{ profile.location }}
-                    </span>
-                </div>
-            </a>
-            <nav class="relative z-10 flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-zinc-300">
-                <a href="#hero" class="hover:text-white transition-colors hidden sm:inline">Hero</a>
-                <a href="#projets" class="hover:text-white transition-colors">Projets</a>
-                <a href="#services" class="hover:text-white transition-colors hidden md:inline">Services</a>
-                <a href="#parcours" class="hover:text-white transition-colors hidden md:inline">Parcours</a>
-                <a href="#au-dela-du-code" class="hover:text-white transition-colors">Au-delà du code</a>
-                <a href="#blog" class="hover:text-white transition-colors">Blog</a>
-                <a href="{{ contact.whatsapp_link }}" class="mercury-pill-btn px-4 py-2 text-xs">
-                    WhatsApp
-                </a>
-            </nav>
-        </header>
-        <!-- ======================================================================
-             2. SECTION HERO EN 2 COLONNES (TEXTE À GAUCHE, PORTRAIT FONDU À DROITE)
-             ====================================================================== -->
-        <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center mb-28">
-            <!-- Colonne Gauche -->
-            <div class="lg:col-span-7 space-y-6 text-left relative z-20">
-                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full mirror-card !bg-black/75 text-xs font-mono-tech tracking-wider text-zinc-200">
-                    <span class="relative z-10 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#FFFFFF]"></span>
-                    <span class="relative z-10">{{ profile.location }}</span>
-                </div>
-                <div>
-                    <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight text-white">
-                        {{ profile.full_name }}
-                    </h1>
-                    <p class="font-display text-xl sm:text-3xl font-bold tracking-tight leading-snug mirror-chrome-text mt-2">
-                        {{ profile.headline }}
-                    </p>
-                </div>
-                <div class="text-sm sm:text-base text-zinc-300 max-w-xl leading-relaxed">
-                    {{{ profile.bio_html }}}
-                </div>
-                <div class="flex flex-wrap gap-2 text-xs text-zinc-300">
-                    {{#skills.items}}
-                    <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15">{{ name }} • {{ level }}</span>
-                    {{/skills.items}}
-                </div>
-                <div class="flex flex-wrap items-center gap-4 pt-2">
-                    <a href="{{ contact.whatsapp_link }}" class="mercury-pill-btn px-7 py-3.5 text-sm">
-                        WhatsApp
-                    </a>
-                    <a href="{{ contact.cv_url }}" class="mirror-card !bg-black/75 px-6 py-3.5 !rounded-full text-sm font-medium text-white hover:bg-white/10 transition-colors">
-                        <span class="relative z-10">CV</span>
-                    </a>
-                    <a href="#projets" class="mirror-card !bg-black/75 px-6 py-3.5 !rounded-full text-sm font-medium text-white hover:bg-white/10 transition-colors">
-                        <span class="relative z-10">Explorer les projets</span>
-                    </a>
-                </div>
-                <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-mono-tech text-zinc-400">
-                    <span>{{ contact.phone }}</span>
-                    <span>{{ contact.email }}</span>
-                    {{#social.items}}
-                    <a href="{{ url }}" class="hover:text-white transition-colors inline-flex items-center gap-1.5">{{{ icon_svg }}} {{ network }}</a>
-                    {{/social.items}}
-                </div>
-            </div>
-            <!-- Colonne Droite : Photo sans cadre, fondue dans #020203, sans effet -->
-            <div class="lg:col-span-5 flex flex-col items-center relative">
-                <div class="magnetic-drop-3d w-11 h-11 absolute top-2 left-2 sm:left-5 z-20 pointer-events-none"></div>
-                <div class="magnetic-drop-3d w-7 h-7 absolute bottom-20 right-2 sm:right-4 z-20 pointer-events-none"></div>
-                <div class="portrait-clean-mask">
-                    <img id="hero-portrait-img" src="{{ profile.photo_url }}" alt="{{ profile.full_name }}" class="portrait-photo">
-                </div>
-                
-            </div>
-        </section>
-        <!-- ======================================================================
-             3. SECTION PROJETS — ARBRE DE CROISSANCE TECH BINAIRE (0 & 1)
-             ====================================================================== -->
-        <section id="projets" class="relative mb-28">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
-                <div>
-                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
-                        Arbre de Croissance Tech • Flux Binaires 0 &amp; 1
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
-                        Projets &amp; Architectures
-                    </h2>
-                </div>
-                <p class="text-xs sm:text-sm text-zinc-400 max-w-md">
-                    Clique sur une carte-feuille pour l'ouvrir sur place ; clique sur <span class="text-white font-medium">← Retour</span> pour la refermer avec dissipation de poussière argentée.
-                </p>
-            </div>
-            <div id="binary-tree-wrapper" class="relative pt-4 pb-28">
-                <canvas id="binary-tree-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
-                <div id="projects-grid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-16 lg:gap-x-28 gap-y-12 items-start">
-                    {{#portfolio.items}}
-                    <article id="project-card-0" data-leaf-side="left" onclick="expandProjectCard(0)" class="project-leaf-card mirror-card p-6 sm:p-7 cursor-pointer group">
-                        <div class="relative z-10">
-                            <div class="flex items-center justify-between gap-2 mb-4">
-                                <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                    {{ technologies }}
-                                </span>
-                                <span class="text-xs font-mono-tech font-bold mirror-chrome-text">01</span>
-                            </div>
-                            <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                                {{ title }}
-                            </h3>
-                            <p class="project-summary text-sm leading-relaxed text-zinc-300">
-                                {{ description }}
-                            </p>
-                            <div class="mb-4">
-                                <img src="{{ cover_url }}" alt="{{ title }}" class="w-full h-44 object-cover rounded-2xl border border-white/10">
-                            </div>
-                            <div class="project-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                                    <div class="flex flex-wrap gap-2 text-xs font-mono-tech">
-                                        <span class="px-3 py-1 rounded-full bg-white/10 text-white">{{ technologies }}</span>
-                                        <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">{{ url }}</a>
-                                    </div>
-                                    <button onclick="collapseProjectCard(event, 0)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                        ← Retour
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="project-footer pt-5 mt-5 border-t border-white/10 flex items-center justify-between text-xs font-medium text-zinc-300">
-                                <span>{{ technologies }}</span>
-                                <span class="font-semibold mirror-chrome-text">Développer →</span>
-                            </div>
-                        </div>
-                    </article>
-                    {{/portfolio.items}}
-                </div>
-            </div>
-        </section>
-        <!-- ======================================================================
-             3B. SERVICES & PARCOURS
-             ====================================================================== -->
-        <section id="services" class="mb-28">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
-                <div>
-                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
-                        Services &amp; Tarifs
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
-                        Services
-                    </h2>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                {{#services.items}}
-                <article class="mirror-card p-6 sm:p-7">
-                    <div class="relative z-10 space-y-4">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-mono-tech text-zinc-400">{{ duration }}</span>
-                            <span class="text-sm font-mono-tech font-bold mirror-chrome-text">{{ price_display }}</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white">{{ name }}</h3>
-                        <p class="text-sm text-zinc-300 leading-relaxed">{{ description }}</p>
-                        <div class="pt-2">
-                            <a href="{{ cta_url }}" class="mercury-pill-btn inline-block px-5 py-2 text-xs">
-                                {{ cta_url }}
-                            </a>
-                        </div>
-                    </div>
-                </article>
-                {{/services.items}}
-            </div>
-        </section>
+  <canvas id="dust-dissipation-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+  <div id="top" class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-20">
+    <header class="sticky top-4 z-40 flex items-center justify-between px-6 py-3 mb-14 rounded-full mirror-card !bg-black/85 backdrop-blur-xl">
+      <a href="#hero" class="relative z-10 flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full border border-white/25 flex items-center justify-center font-display font-bold text-xs mirror-chrome-text">ΦBE</span>
+        <span class="font-display font-bold text-sm sm:text-base">${esc(fullName)}</span>
+      </a>
+      <nav class="relative z-10 hidden md:flex items-center gap-6 text-xs text-zinc-300">
+        <a href="#services" class="hover:text-white">Services &amp; Tarifs</a>
+        <a href="#projets" class="hover:text-white">Projets</a>
+        <a href="#competences" class="hover:text-white">Compétences</a>
+        <a href="#parcours" class="hover:text-white">Parcours</a>
+        <a href="#blog" class="hover:text-white">Blog</a>
+        <a href="#contact" class="hover:text-white">Contact</a>
+      </nav>
+      ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="relative z-10 mercury-pill-btn px-4 py-2 text-xs">WhatsApp</a>` : ''}
+    </header>
 
-        <section id="parcours" class="mb-28">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
-                <div>
-                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
-                        Expériences &amp; Formations
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
-                        Parcours
-                    </h2>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                {{#experiences.items}}
-                <article class="mirror-card p-6 sm:p-7">
-                    <div class="relative z-10 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2 text-xs font-mono-tech text-zinc-400">
-                            <span>{{ company }}</span>
-                            <span>{{ period }}</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white">{{ job_title }}</h3>
-                        <p class="text-sm text-zinc-300 leading-relaxed">{{ description }}</p>
-                    </div>
-                </article>
-                {{/experiences.items}}
-            </div>
-        </section>
-        <!-- ======================================================================
-             4. SECTION « AU-DELÀ DU CODE » (DÉVELOPPABLE + PHOTO + TEXTE ÉDITABLE)
-             ====================================================================== -->
-        <section id="au-dela-du-code" class="mb-28">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
-                <div>
-                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
-                        Communauté • Programmes • Hardware • Créativité
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
-                        Au-delà du code
-                    </h2>
-                </div>
-                <p class="text-xs sm:text-sm text-zinc-400 max-w-md">
-                    Clique sur une carte pour ouvrir sa page sur place, ajouter une photo et rédiger ou modifier ton texte (enregistré automatiquement dans ton navigateur).
-                </p>
-            </div>
-            <div id="beyond-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-                <!-- Au-delà 0 : Leadership GDG Cloud & WTM -->
-                <article id="beyond-card-0" onclick="expandBeyondCard(0)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
-                    <div class="relative z-10">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                GDG Cloud Abidjan • WTM
-                            </span>
-                            <span class="text-xs font-mono-tech mirror-chrome-text">Ouvrir →</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                            Leadership GDG Cloud &amp; WTM
-                        </h3>
-                        <p id="beyond-preview-0" class="beyond-preview text-sm text-zinc-300 leading-relaxed">
-                            Organisation de meetups, conférences et initiatives inclusives pour faire grandir la communauté tech et accompagner les femmes dans le numérique à Abidjan.
-                        </p>
-                        <div class="beyond-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                                <!-- Zone Photo -->
-                                <div class="lg:col-span-5 space-y-3">
-                                    <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-0" src alt="Photo Leadership GDG Cloud &amp; WTM" class="hidden w-full h-full object-cover">
-                                        <span id="beyond-img-placeholder-0" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
-                                            Aucune photo ajoutée pour cette rubrique
-                                        </span>
-                                    </div>
-                                    <input type="file" id="beyond-file-0" accept="image/*" class="hidden" onchange="handleBeyondPhotoUpload(event, 0)">
-                                    <button type="button" onclick="document.getElementById('beyond-file-0').click()" class="w-full py-2.5 px-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition-colors">
-                                        + Ajouter / changer la photo
-                                    </button>
-                                </div>
-                                <!-- Zone Écriture -->
-                                <div class="lg:col-span-7 space-y-3">
-                                    <label for="beyond-editor-0" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
-                                        Récit &amp; notes personnelles
-                                    </label>
-                                    <textarea id="beyond-editor-0" rows="7" oninput="handleBeyondTextChange(0)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Organisation de meetups, conférences et initiatives inclusives pour faire grandir la communauté tech et accompagner les femmes dans le numérique à Abidjan. Ajoute ici tes anecdotes, événements marquants et photos de scènes ou d'ateliers.</textarea>
-                                    <div class="flex items-center justify-between pt-1">
-                                        <span id="beyond-status-0" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
-                                        <button type="button" onclick="collapseBeyondCard(event, 0)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                            ← Retour
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <!-- Au-delà 1 : Program Management FlutterFire Summer Camp -->
-                <article id="beyond-card-1" onclick="expandBeyondCard(1)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
-                    <div class="relative z-10">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                FlutterFire Summer Camp
-                            </span>
-                            <span class="text-xs font-mono-tech mirror-chrome-text">Ouvrir →</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                            Program Management FlutterFire Summer Camp
-                        </h3>
-                        <p id="beyond-preview-1" class="beyond-preview text-sm text-zinc-300 leading-relaxed">
-                            Coordination de programme, structuration des parcours d'apprentissage et mentorat de développeurs sur plusieurs pays africains.
-                        </p>
-                        <div class="beyond-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                                <div class="lg:col-span-5 space-y-3">
-                                    <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-1" src alt="Photo FlutterFire Summer Camp" class="hidden w-full h-full object-cover">
-                                        <span id="beyond-img-placeholder-1" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
-                                            Aucune photo ajoutée pour cette rubrique
-                                        </span>
-                                    </div>
-                                    <input type="file" id="beyond-file-1" accept="image/*" class="hidden" onchange="handleBeyondPhotoUpload(event, 1)">
-                                    <button type="button" onclick="document.getElementById('beyond-file-1').click()" class="w-full py-2.5 px-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition-colors">
-                                        + Ajouter / changer la photo
-                                    </button>
-                                </div>
-                                <div class="lg:col-span-7 space-y-3">
-                                    <label for="beyond-editor-1" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
-                                        Récit &amp; notes personnelles
-                                    </label>
-                                    <textarea id="beyond-editor-1" rows="7" oninput="handleBeyondTextChange(1)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Coordination de programme, structuration des parcours d'apprentissage et mentorat de développeurs sur plusieurs pays africains. Ajoute ici tes bilans de cohortes, moments clés et visuels.</textarea>
-                                    <div class="flex items-center justify-between pt-1">
-                                        <span id="beyond-status-1" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
-                                        <button type="button" onclick="collapseBeyondCard(event, 1)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                            ← Retour
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <!-- Au-delà 2 : Hardware & IoT DIY -->
-                <article id="beyond-card-2" onclick="expandBeyondCard(2)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
-                    <div class="relative z-10">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                Maker • ESP32 • NFC
-                            </span>
-                            <span class="text-xs font-mono-tech mirror-chrome-text">Ouvrir →</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                            Hardware &amp; IoT DIY
-                        </h3>
-                        <p id="beyond-preview-2" class="beyond-preview text-sm text-zinc-300 leading-relaxed">
-                            Expérimentations matérielles, montages ESP32, capteurs et objets connectés artisanaux réalisés pour tester des idées concrètes.
-                        </p>
-                        <div class="beyond-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                                <div class="lg:col-span-5 space-y-3">
-                                    <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-2" src alt="Photo Hardware &amp; IoT DIY" class="hidden w-full h-full object-cover">
-                                        <span id="beyond-img-placeholder-2" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
-                                            Aucune photo ajoutée pour cette rubrique
-                                        </span>
-                                    </div>
-                                    <input type="file" id="beyond-file-2" accept="image/*" class="hidden" onchange="handleBeyondPhotoUpload(event, 2)">
-                                    <button type="button" onclick="document.getElementById('beyond-file-2').click()" class="w-full py-2.5 px-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition-colors">
-                                        + Ajouter / changer la photo
-                                    </button>
-                                </div>
-                                <div class="lg:col-span-7 space-y-3">
-                                    <label for="beyond-editor-2" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
-                                        Récit &amp; notes personnelles
-                                    </label>
-                                    <textarea id="beyond-editor-2" rows="7" oninput="handleBeyondTextChange(2)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Expérimentations matérielles, montages ESP32, capteurs et objets connectés artisanaux réalisés pour tester des idées concrètes. Ajoute ici tes photos de prototypes, schémas et retours d'atelier.</textarea>
-                                    <div class="flex items-center justify-between pt-1">
-                                        <span id="beyond-status-2" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
-                                        <button type="button" onclick="collapseBeyondCard(event, 2)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                            ← Retour
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                <!-- Au-delà 3 : Guitare & Créativité -->
-                <article id="beyond-card-3" onclick="expandBeyondCard(3)" class="beyond-mirror-card mirror-card p-6 sm:p-7 cursor-pointer group">
-                    <div class="relative z-10">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <span class="text-[11px] font-mono-tech px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white">
-                                Musique • Esthétique
-                            </span>
-                            <span class="text-xs font-mono-tech mirror-chrome-text">Ouvrir →</span>
-                        </div>
-                        <h3 class="font-display text-xl font-bold text-white mb-2.5 group-hover:translate-x-1 transition-transform">
-                            Guitare &amp; Créativité
-                        </h3>
-                        <p id="beyond-preview-3" class="beyond-preview text-sm text-zinc-300 leading-relaxed">
-                            Guitare, rythme, composition et recherche visuelle inspirée des contrastes, de la lumière et des textures métalliques.
-                        </p>
-                        <div class="beyond-expanded-content hidden mt-6 pt-6 border-t border-white/15 space-y-5 cursor-default" onclick="event.stopPropagation()">
-                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                                <div class="lg:col-span-5 space-y-3">
-                                    <div class="w-full h-52 rounded-2xl border border-white/15 bg-black/70 overflow-hidden flex items-center justify-center">
-                                        <img id="beyond-img-3" src alt="Photo Guitare &amp; Créativité" class="hidden w-full h-full object-cover">
-                                        <span id="beyond-img-placeholder-3" class="text-xs font-mono-tech text-zinc-400 px-4 text-center">
-                                            Aucune photo ajoutée pour cette rubrique
-                                        </span>
-                                    </div>
-                                    <input type="file" id="beyond-file-3" accept="image/*" class="hidden" onchange="handleBeyondPhotoUpload(event, 3)">
-                                    <button type="button" onclick="document.getElementById('beyond-file-3').click()" class="w-full py-2.5 px-4 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-medium text-white transition-colors">
-                                        + Ajouter / changer la photo
-                                    </button>
-                                </div>
-                                <div class="lg:col-span-7 space-y-3">
-                                    <label for="beyond-editor-3" class="block text-xs font-mono-tech uppercase tracking-wider text-zinc-400">
-                                        Récit &amp; notes personnelles
-                                    </label>
-                                    <textarea id="beyond-editor-3" rows="7" oninput="handleBeyondTextChange(3)" class="w-full rounded-2xl bg-black/75 border border-white/15 focus:border-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary p-4 text-sm text-zinc-100 leading-relaxed">Guitare, rythme, composition et recherche visuelle inspirée des contrastes, de la lumière et des textures métalliques. Ajoute ici tes textes, inspirations musicales et photos.</textarea>
-                                    <div class="flex items-center justify-between pt-1">
-                                        <span id="beyond-status-3" class="text-xs font-mono-tech text-zinc-400">Sauvegarde locale active</span>
-                                        <button type="button" onclick="collapseBeyondCard(event, 3)" class="mercury-pill-btn px-6 py-2.5 text-xs sm:text-sm">
-                                            ← Retour
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-        <!-- ======================================================================
-             5. SECTION BLOG (CARTES DE TAILLE STRICTEMENT IDENTIQUE)
-             ====================================================================== -->
-        <section id="blog" class="mb-28">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-9 gap-3">
-                <div>
-                    <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text">
-                        Articles &amp; Notes Techniques
-                    </p>
-                    <h2 class="font-display text-2xl sm:text-4xl font-bold text-white">
-                        Blog
-                    </h2>
-                </div>
-                <p class="text-xs sm:text-sm text-zinc-400">
-                    Cartes de taille uniforme ; clique pour lire l'article complet sur place.
-                </p>
-            </div>
-            <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-                <!-- Article 0 -->
-                <article id="blog-card-0" onclick="expandBlogCard(0)" class="blog-mirror-card blog-uniform-card mirror-card p-6 cursor-pointer group">
-                    <div class="relative z-10 flex flex-col h-full justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] font-mono-tech text-zinc-400 mb-3">
-                                <span>EDGE AI • 6 MIN</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white">01</span>
-                            </div>
-                            <h3 class="font-display text-lg font-bold text-white mb-2.5 line-clamp-2">
-                                Concevoir un système Offline-First pour l'IoT agricole
-                            </h3>
-                            <p class="blog-excerpt blog-clamp-3 text-sm text-zinc-300 leading-relaxed">
-                                Résilience locale sur Raspberry Pi, stockage structuré et synchronisation fiable lorsque la connexion réseau est intermittente.
-                            </p>
-                        </div>
-                        <div class="blog-full-content hidden mt-5 pt-5 border-t border-white/15 space-y-4 text-sm text-zinc-200 leading-relaxed cursor-default" onclick="event.stopPropagation()">
-                            <p>
-                                Sur le terrain, les coupures réseau ne doivent jamais interrompre la collecte ou l'analyse des données critiques. Avec <strong class="text-white">DomoSo Agri-Watch</strong>, l'inférence et la persistance locale s'exécutent d'abord sur le nœud Edge avant toute synchronisation distante.
-                            </p>
-                            <div class="pt-2 flex justify-end">
-                                <button onclick="collapseBlogCard(event, 0)" class="mercury-pill-btn px-5 py-2 text-xs">
-                                    ← Retour
-                                </button>
-                            </div>
-                        </div>
-                        <div class="blog-footer pt-4 border-t border-white/10 flex items-center justify-between text-xs font-medium">
-                            <span class="text-zinc-400">Architecture Edge</span>
-                            <span class="mirror-chrome-text font-semibold">Lire →</span>
-                        </div>
-                    </div>
-                </article>
-                <!-- Article 1 -->
-                <article id="blog-card-1" onclick="expandBlogCard(1)" class="blog-mirror-card blog-uniform-card mirror-card p-6 cursor-pointer group">
-                    <div class="relative z-10 flex flex-col h-full justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] font-mono-tech text-zinc-400 mb-3">
-                                <span>INGÉNIERIE • 5 MIN</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white">02</span>
-                            </div>
-                            <h3 class="font-display text-lg font-bold text-white mb-2.5 line-clamp-2">
-                                Structurer un parc informatique municipal durable
-                            </h3>
-                            <p class="blog-excerpt blog-clamp-3 text-sm text-zinc-300 leading-relaxed">
-                                Bonnes pratiques de traçabilité matérielle, suivi de maintenance et organisation des données pour les équipes IT.
-                            </p>
-                        </div>
-                        <div class="blog-full-content hidden mt-5 pt-5 border-t border-white/15 space-y-4 text-sm text-zinc-200 leading-relaxed cursor-default" onclick="event.stopPropagation()">
-                            <p>
-                                Une gestion rigoureuse du cycle de vie des équipements évite les pannes non anticipées, clarifie les responsabilités et facilite l'audit matériel quotidien des services.
-                            </p>
-                            <div class="pt-2 flex justify-end">
-                                <button onclick="collapseBlogCard(event, 1)" class="mercury-pill-btn px-5 py-2 text-xs">
-                                    ← Retour
-                                </button>
-                            </div>
-                        </div>
-                        <div class="blog-footer pt-4 border-t border-white/10 flex items-center justify-between text-xs font-medium">
-                            <span class="text-zinc-400">Systèmes &amp; Ops</span>
-                            <span class="mirror-chrome-text font-semibold">Lire →</span>
-                        </div>
-                    </div>
-                </article>
-                <!-- Article 2 -->
-                <article id="blog-card-2" onclick="expandBlogCard(2)" class="blog-mirror-card blog-uniform-card mirror-card p-6 cursor-pointer group">
-                    <div class="relative z-10 flex flex-col h-full justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] font-mono-tech text-zinc-400 mb-3">
-                                <span>COMMUNAUTÉ • 4 MIN</span>
-                                <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-white">03</span>
-                            </div>
-                            <h3 class="font-display text-lg font-bold text-white mb-2.5 line-clamp-2">
-                                Animer et fédérer des communautés tech engagées
-                            </h3>
-                            <p class="blog-excerpt blog-clamp-3 text-sm text-zinc-300 leading-relaxed">
-                                Retours sur l'organisation d'événements, le mentorat et la création d'espaces d'apprentissage accessibles à tous.
-                            </p>
-                        </div>
-                        <div class="blog-full-content hidden mt-5 pt-5 border-t border-white/15 space-y-4 text-sm text-zinc-200 leading-relaxed cursor-default" onclick="event.stopPropagation()">
-                            <p>
-                                Faire grandir une communauté repose sur la régularité, l'entraide concrète et des formats pratiques où chacun peut passer de la théorie au projet réel.
-                            </p>
-                            <div class="pt-2 flex justify-end">
-                                <button onclick="collapseBlogCard(event, 2)" class="mercury-pill-btn px-5 py-2 text-xs">
-                                    ← Retour
-                                </button>
-                            </div>
-                        </div>
-                        <div class="blog-footer pt-4 border-t border-white/10 flex items-center justify-between text-xs font-medium">
-                            <span class="text-zinc-400">Leadership Tech</span>
-                            <span class="mirror-chrome-text font-semibold">Lire →</span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-    </div>
+    <section id="hero" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-24">
+      <div class="lg:col-span-7 space-y-6 relative z-20">
+        ${profile.is_verified || locationLabel ? `
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 text-xs font-mono-tech text-zinc-300">
+          <span class="w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#FFFFFF]"></span>
+          <span>${profile.is_verified ? 'PROFIL VÉRIFIÉ • ' : ''}${esc(locationLabel)}</span>
+        </div>` : ''}
+        <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.06]">${esc(fullName)}</h1>
+        ${headline ? `<p class="font-display italic text-xl sm:text-3xl font-bold mirror-chrome-text">${esc(headline)}</p>` : ''}
+        <div class="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">${bioHtml}</div>
+        <div class="flex flex-wrap gap-4 pt-2">
+          ${whatsappLink ? `<a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="mercury-pill-btn px-7 py-3.5 text-sm">Discuter sur WhatsApp</a>` : ''}
+          ${cvUrl ? `<a href="${esc(cvUrl)}" target="_blank" rel="noopener" class="mirror-card px-6 py-3.5 !rounded-full text-sm font-medium hover:bg-white/10"><span class="relative z-10">Télécharger le CV (PDF)</span></a>` : ''}
+        </div>
+      </div>
+      ${photoUrl ? `
+      <div class="lg:col-span-5 flex justify-center relative">
+        <div class="magnetic-drop-3d w-11 h-11 absolute top-2 left-4 z-20 pointer-events-none"></div>
+        <div class="magnetic-drop-3d w-7 h-7 absolute bottom-12 right-4 z-20 pointer-events-none"></div>
+        <div class="portrait-clean-mask">
+          <img src="${esc(photoUrl)}" alt="" class="w-full h-full object-cover object-top" onerror="this.parentElement.style.display='none'">
+        </div>
+      </div>` : ''}
+    </section>
 
-    <a href="{{ contact.whatsapp_link }}" class="fixed bottom-6 right-6 z-50 animate-bounce mercury-pill-btn px-5 py-3 text-xs">
-        WhatsApp
-    </a>
+    <section id="services" class="mb-24">
+      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Services &amp; Tarifs</h2>
+      ${services.length ? `
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${services.map(s => {
+          const priceStr = formatPrice(s);
+          const cta = s.cta_url || whatsappLink;
+          return `
+          <article class="mirror-card p-6 flex flex-col justify-between hover:scale-[1.02]">
+            <div class="relative z-10">
+              ${s.duration ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(s.duration)}</span>` : ''}
+              <h3 class="font-display text-xl font-bold mt-1 mb-3">${esc(s.name)}</h3>
+              <p class="text-sm text-zinc-300 clamp-3 mb-6">${esc(s.description || '')}</p>
+            </div>
+            <div class="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
+              <span class="font-bold mirror-chrome-text">${priceStr}</span>
+              ${cta ? `<a href="${esc(cta)}" target="_blank" rel="noopener" class="text-xs underline text-white">Réserver →</a>` : ''}
+            </div>
+          </article>`;
+        }).join('')}
+      </div>` : `<p class="text-sm text-zinc-400">Aucun service publié pour le moment sur Ivoire.pro.</p>`}
+    </section>
 
-    <!-- ==========================================================================
-         SCRIPTS : REFLET SPÉCULAIRE, ARBRE BINAIRE (0 & 1), POUSSIÈRE & ÉDITION
-         ========================================================================== -->
-    <script>
-        const rootEl = document.documentElement;
-        const allMirrorCards = document.querySelectorAll('.mirror-card');
-        let targetSweep = 48;
-        let currentSweep = 48;
-        let lastMoveTime = Date.now();
-        /* 1. Balayage lumineux chrome suivant le curseur */
-        window.addEventListener('pointermove', (e) => {
-            lastMoveTime = Date.now();
-            targetSweep = (e.clientX / Math.max(1, window.innerWidth)) * 100;
-            allMirrorCards.forEach(card => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--card-x', `${e.clientX - rect.left}px`);
-                card.style.setProperty('--card-y', `${e.clientY - rect.top}px`);
-            });
-        });
-        function animateChromeSweep() {
-            if (Date.now() - lastMoveTime > 2400) {
-                targetSweep = 50 + Math.sin(Date.now() * 0.0012) * 26;
-            }
-            currentSweep += (targetSweep - currentSweep) * 0.1;
-            const angle = Math.round(112 + (currentSweep - 50) * 0.9);
-            rootEl.style.setProperty('--sweep-pos', `${Math.round(currentSweep)}%`);
-            rootEl.style.setProperty('--light-angle', `${angle}deg`);
-            requestAnimationFrame(animateChromeSweep);
-        }
-        requestAnimationFrame(animateChromeSweep);
-        /* 2. Arbre de croissance tech binaire (racines + tronc + branches en 0 et 1) */
-        const treeCanvas = document.getElementById('binary-tree-canvas');
-        const treeCtx = treeCanvas.getContext('2d');
-        const treeWrapper = document.getElementById('binary-tree-wrapper');
-        function resizeTreeCanvas() {
-            if (!treeWrapper || !treeCanvas) return;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const rect = treeWrapper.getBoundingClientRect();
-            treeCanvas.width = rect.width * dpr;
-            treeCanvas.height = rect.height * dpr;
-            treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        window.addEventListener('resize', resizeTreeCanvas);
+    <section id="projets" class="relative mb-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-widest font-semibold mb-1 mirror-chrome-text font-mono-tech">Le monde binaire</p>
+          <h2 class="font-display text-2xl sm:text-4xl font-bold">Projets &amp; Réalisations</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-400">Clique sur une carte pour développer les détails ; clique sur ← Réduire pour refermer .</p>
+      </div>
+      ${projects.length ? `
+      <div id="binary-tree-wrapper" class="relative pt-4 pb-24">
+        <canvas id="binary-tree-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+        <div id="projects-grid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-24 gap-y-12 items-start">
+          ${projects.map((p, i) => {
+            const cover = p.cover_url || p.image_url || '';
+            const techs = Array.isArray(p.technologies) ? p.technologies.join(' • ') : (p.technologies || '');
+            const link = p.url || p.live_url || '';
+            const side = i % 2 === 0 ? 'left' : 'right';
+            const offsetClass = i % 2 === 1 ? 'md:mt-14' : '';
+            return `
+            <article id="project-card-${i}" data-leaf-side="${side}" onclick="expandProjectCard(${i})" class="project-leaf-card mirror-card p-6 sm:p-7 flex flex-col justify-between cursor-pointer ${offsetClass}">
+              <div class="relative z-10">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-xs font-mono-tech px-3 py-1 rounded-full bg-white/10">0${i + 1}</span>
+                  ${techs ? `<span class="text-xs font-mono-tech text-zinc-400 truncate max-w-[65%]">${esc(techs)}</span>` : ''}
+                </div>
+                <h3 class="font-display text-xl font-bold mb-2">${esc(p.title || p.name || '')}</h3>
+                <p class="project-summary text-sm text-zinc-300 leading-relaxed clamp-3">${esc(p.description || '')}</p>
+              </div>
+              <div class="project-expanded-content hidden relative z-10 mt-5 pt-4 border-t border-white/15 space-y-4 cursor-default" onclick="event.stopPropagation()">
+                ${cover ? `<img src="${esc(cover)}" alt="" class="w-full h-56 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
+                <p class="text-sm text-zinc-200 leading-relaxed">${esc(p.description || '')}</p>
+                <div class="flex items-center justify-between gap-3 pt-1">
+                  ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="text-xs underline text-white">Découvrir le projet →</a>` : '<span></span>'}
+                  <button type="button" onclick="collapseProjectCard(event, ${i})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
+                </div>
+              </div>
+              <div class="project-footer relative z-10 pt-4 mt-5 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+                <span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="underline text-white">Lien →</a>` : 'Aperçu'}</span>
+                <span class="mirror-chrome-text font-semibold">Développer →</span>
+              </div>
+            </article>`;
+          }).join('')}
+        </div>
+      </div>` : `<p class="text-sm text-zinc-400">Aucune réalisation publiée pour le moment sur Ivoire.pro.</p>`}
+    </section>
+
+    <section id="competences" class="mb-24">
+      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Compétences</h2>
+      ${skills.length ? `
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        ${skills.map(sk => {
+          const skName = typeof sk === 'string' ? sk : (sk.name || '');
+          const skLevel = typeof sk === 'object' && sk.level ? sk.level : '';
+          return `
+          <div class="mirror-card p-5 flex items-center justify-between">
+            <span class="relative z-10 font-medium text-sm text-white">${esc(skName)}</span>
+            ${skLevel ? `<span class="relative z-10 text-xs font-mono-tech mirror-chrome-text">${esc(skLevel)}</span>` : ''}
+          </div>`;
+        }).join('')}
+      </div>` : `<p class="text-sm text-zinc-400">Aucune compétence renseignée sur Ivoire.pro.</p>`}
+    </section>
+
+    <section id="parcours" class="mb-24">
+      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Parcours : Expériences &amp; Formations</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        ${experiences.map(exp => `
+          <article class="mirror-card p-6">
+            <div class="relative z-10">
+              ${exp.period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(exp.period)}</span>` : ''}
+              <h3 class="font-display text-xl font-bold mt-1">${esc(exp.job_title || exp.title || '')}</h3>
+              ${exp.company ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(exp.company)}</p>` : ''}
+              <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(exp.description || '')}</p>
+            </div>
+          </article>
+        `).join('')}
+        ${educations.map(ed => {
+          const period = ed.period || [ed.start_year, ed.end_year].filter(Boolean).join(' — ');
+          return `
+          <article class="mirror-card p-6">
+            <div class="relative z-10">
+              ${period ? `<span class="text-xs font-mono-tech text-zinc-400">${esc(period)}</span>` : ''}
+              <h3 class="font-display text-xl font-bold mt-1">${esc(ed.degree || ed.title || '')}</h3>
+              ${(ed.school || ed.institution) ? `<p class="text-xs font-mono-tech text-zinc-400 mt-0.5 mb-3">${esc(ed.school || ed.institution)}</p>` : ''}
+              <p class="text-sm text-zinc-300 leading-relaxed clamp-3">${esc(ed.description || '')}</p>
+            </div>
+          </article>`;
+        }).join('')}
+      </div>
+    </section>
+
+    <section id="blog" class="mb-24">
+      <h2 class="font-display text-2xl sm:text-4xl font-bold mb-8">Articles &amp; Blog</h2>
+      ${posts.length ? `
+      <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        ${posts.map((post, idx) => {
+          const img = post.featured_image_thumb || post.featured_image || '';
+          return `
+          <article id="blog-card-${idx}" onclick="expandBlogCard(${idx})" class="blog-mirror-card mirror-card p-6 flex flex-col justify-between cursor-pointer">
+            <div class="relative z-10">
+              <h3 class="font-display text-lg font-bold mb-2">${esc(post.title || '')}</h3>
+              <p class="blog-excerpt text-sm text-zinc-300 leading-relaxed clamp-3">${esc(post.excerpt || '')}</p>
+            </div>
+            <div class="blog-full-content hidden relative z-10 mt-4 pt-4 border-t border-white/15 space-y-3 cursor-default" onclick="event.stopPropagation()">
+              ${img ? `<img src="${esc(img)}" alt="" class="w-full h-44 object-cover rounded-xl border border-white/10" onerror="this.style.display='none'">` : ''}
+              <p class="text-sm text-zinc-200 leading-relaxed">${esc(post.excerpt || '')}</p>
+              <div class="flex justify-end">
+                <button type="button" onclick="collapseBlogCard(event, ${idx})" class="mercury-pill-btn px-4 py-1.5 text-xs">← Réduire</button>
+              </div>
+            </div>
+            <div class="blog-footer relative z-10 pt-4 mt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
+              <span>Article</span>
+              <span class="mirror-chrome-text font-semibold">Lire →</span>
+            </div>
+          </article>`;
+        }).join('')}
+      </div>` : `<p class="text-sm text-zinc-400">Aucun article publié pour le moment sur Ivoire.pro.</p>`}
+    </section>
+
+    <section id="contact" class="mirror-card p-8 max-w-2xl mx-auto mb-20">
+      <div class="relative z-10">
+        <h2 class="font-display text-2xl font-bold mb-2">Démarrer un projet</h2>
+        <p class="text-sm text-zinc-400 mb-4">
+          Votre demande arrive directement dans mon espace professionnel Ivoire.pro${whatsappLink ? ` ou via <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" class="text-white underline">WhatsApp</a>` : ''}.
+        </p>
+        <div class="flex flex-wrap gap-4 text-xs text-zinc-300 mb-6">
+          ${email ? `<span>Email : <a href="mailto:${esc(email)}" class="underline text-white">${esc(email)}</a></span>` : ''}
+          ${phone ? `<span>Tél : <a href="tel:${esc(phone)}" class="underline text-white">${esc(phone)}</a></span>` : ''}
+          ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
+            <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
+          `).join('')}
+        </div>
+        <form id="ivoire-contact-form" class="space-y-4">
+          <input type="text" name="name" placeholder="Votre nom complet *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <input type="tel" name="phone" placeholder="Votre numéro WhatsApp / Téléphone *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <input type="email" name="email" placeholder="Votre email (optionnel)" class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white">
+          <textarea name="message" rows="4" placeholder="Décrivez votre besoin *" required class="w-full px-4 py-3 rounded-xl bg-black/80 border border-white/15 text-sm text-white"></textarea>
+          <button type="submit" class="mercury-pill-btn w-full py-3.5 text-sm">Envoyer la demande</button>
+          <p id="form-feedback" class="text-xs text-center text-zinc-300 hidden"></p>
+        </form>
+      </div>
+    </section>
+
+    <footer class="mirror-card px-6 sm:px-8 py-6">
+      <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-1">
+          <div class="flex items-center gap-3">
+            <span class="font-display font-bold text-base mirror-chrome-text">${esc(fullName)}</span>
+            ${locationLabel ? `<span class="text-xs font-mono-tech text-zinc-400">• ${esc(locationLabel)}</span>` : ''}
+          </div>
+          ${headline ? `<p class="text-xs text-zinc-400 italic">${esc(headline)}</p>` : ''}
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
+          <a href="#services" class="hover:text-white">Services</a>
+          <a href="#projets" class="hover:text-white">Projets</a>
+          <a href="#competences" class="hover:text-white">Compétences</a>
+          <a href="#parcours" class="hover:text-white">Parcours</a>
+          <a href="#blog" class="hover:text-white">Blog</a>
+          ${Object.entries(socials).filter(([, u]) => Boolean(u)).map(([net, u]) => `
+            <a href="${esc(String(u).trim())}" target="_blank" rel="noopener" class="underline text-white capitalize">${esc(net)}</a>
+          `).join('')}
+          <a href="#top" class="mercury-pill-btn px-3.5 py-1.5 text-xs">↑ Haut</a>
+        </div>
+      </div>
+      <div class="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-mono-tech text-zinc-500">
+        <span>© ${new Date().getFullYear()} ${esc(fullName)}</span>
+        <span>${email ? esc(email) : 'Ivoire.pro'}</span>
+      </div>
+    </footer>
+  </div>
+
+  ${whatsappLink ? `
+  <a href="${esc(whatsappLink)}" target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp" class="fixed bottom-6 right-6 z-50 animate-bounce mercury-pill-btn px-5 py-3.5 text-xs shadow-2xl flex items-center gap-2">
+    <span>WhatsApp</span>
+  </a>` : ''}
+
+  <script>
+    const rootEl = document.documentElement;
+    const allMirrorCards = document.querySelectorAll('.mirror-card');
+    let targetSweep = 48;
+    let currentSweep = 48;
+    let lastMoveTime = Date.now();
+
+    window.addEventListener('pointermove', (e) => {
+      lastMoveTime = Date.now();
+      targetSweep = (e.clientX / Math.max(1, window.innerWidth)) * 100;
+      allMirrorCards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--card-x', \`\${e.clientX - rect.left}px\`);
+        card.style.setProperty('--card-y', \`\${e.clientY - rect.top}px\`);
+      });
+    });
+
+    function animateChromeSweep() {
+      if (Date.now() - lastMoveTime > 2400) {
+        targetSweep = 50 + Math.sin(Date.now() * 0.0012) * 26;
+      }
+      currentSweep += (targetSweep - currentSweep) * 0.1;
+      const angle = Math.round(112 + (currentSweep - 50) * 0.9);
+      rootEl.style.setProperty('--sweep-pos', \`\${Math.round(currentSweep)}%\`);
+      rootEl.style.setProperty('--light-angle', \`\${angle}deg\`);
+      requestAnimationFrame(animateChromeSweep);
+    }
+    requestAnimationFrame(animateChromeSweep);
+
+    const treeCanvas = document.getElementById('binary-tree-canvas');
+    const treeCtx = treeCanvas ? treeCanvas.getContext('2d') : null;
+    const treeWrapper = document.getElementById('binary-tree-wrapper');
+
+    function resizeTreeCanvas() {
+      if (!treeWrapper || !treeCanvas || !treeCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = treeWrapper.getBoundingClientRect();
+      treeCanvas.width = Math.max(1, rect.width) * dpr;
+      treeCanvas.height = Math.max(1, rect.height) * dpr;
+      treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeTreeCanvas);
+    resizeTreeCanvas();
+
+    function drawBit(ctx, bit, x, y, size, alpha, bright) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
+      ctx.font = \`700 \${size}px "JetBrains Mono", monospace\`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = bright ? '#FFFFFF' : '#94A3B8';
+      ctx.fillText(bit, x, y);
+      ctx.restore();
+    }
+
+    function drawBinaryCurve(ctx, p0, p1, p2, count, t, amp, freq, baseSize, seed) {
+      for (let i = 0; i <= count; i++) {
+        const u = ((i / count) + t * 0.14) % 1;
+        const inv = 1 - u;
+        const x = inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x;
+        const y = inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y;
+        const dx = 2 * inv * (p1.x - p0.x) + 2 * u * (p2.x - p1.x);
+        const dy = 2 * inv * (p1.y - p0.y) + 2 * u * (p2.y - p1.y);
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const phase = u * freq - t * 2.5 + seed;
+        const sinV = Math.sin(phase);
+        const cosV = Math.cos(phase);
+        const waveOffset = sinV * amp * Math.sin(u * Math.PI);
+        const bit = ((i + Math.floor(seed * 7)) % 2 === 0) ? '1' : '0';
+        const alpha = (0.28 + (cosV + 1) * 0.34) * Math.sin(u * Math.PI * 0.92 + 0.08);
+        const size = Math.round(baseSize + (cosV + 1) * 1.4);
+        drawBit(ctx, bit, x + nx * waveOffset, y + ny * waveOffset, size, alpha, cosV > 0.35);
+      }
+    }
+
+    function renderBinaryTree(timeMs) {
+      if (!treeWrapper || !treeCanvas || !treeCtx) return;
+      const w = treeWrapper.clientWidth;
+      const h = treeWrapper.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (treeCanvas.height !== Math.round(h * dpr) || treeCanvas.width !== Math.round(w * dpr)) {
         resizeTreeCanvas();
-        function drawBit(ctx, bit, x, y, size, alpha, bright) {
-            ctx.save();
-            ctx.globalAlpha = Math.max(0.08, Math.min(1, alpha));
-            ctx.font = `700 ${size}px "JetBrains Mono", monospace`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = bright ? '#FFFFFF' : '#94A3B8';
-            ctx.fillText(bit, x, y);
-            ctx.restore();
-        }
-        function drawBinaryCurve(ctx, p0, p1, p2, count, t, amp, freq, baseSize, seed) {
-            for (let i = 0; i <= count; i++) {
-                const u = ((i / count) + t * 0.14) % 1;
-                const inv = 1 - u;
-                const x = inv * inv * p0.x + 2 * inv * u * p1.x + u * u * p2.x;
-                const y = inv * inv * p0.y + 2 * inv * u * p1.y + u * u * p2.y;
-                const dx = 2 * inv * (p1.x - p0.x) + 2 * u * (p2.x - p1.x);
-                const dy = 2 * inv * (p1.y - p0.y) + 2 * u * (p2.y - p1.y);
-                const len = Math.hypot(dx, dy) || 1;
-                const nx = -dy / len;
-                const ny = dx / len;
-                const phase = u * freq - t * 2.5 + seed;
-                const sinV = Math.sin(phase);
-                const cosV = Math.cos(phase);
-                const waveOffset = sinV * amp * Math.sin(u * Math.PI);
-                const bit = ((i + Math.floor(seed * 7)) % 2 === 0) ? '1' : '0';
-                const alpha = (0.28 + (cosV + 1) * 0.34) * Math.sin(u * Math.PI * 0.92 + 0.08);
-                const size = Math.round(baseSize + (cosV + 1) * 1.4);
-                drawBit(ctx, bit, x + nx * waveOffset, y + ny * waveOffset, size, alpha, cosV > 0.35);
-            }
-        }
-        function renderBinaryTree(timeMs) {
-            if (!treeWrapper || !treeCanvas) return;
-            const w = treeWrapper.clientWidth;
-            const h = treeWrapper.clientHeight;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            if (treeCanvas.height !== Math.round(h * dpr) || treeCanvas.width !== Math.round(w * dpr)) {
-                resizeTreeCanvas();
-            }
-            treeCtx.clearRect(0, 0, w, h);
-            const t = timeMs * 0.001;
-            const isMobile = w < 768;
-            const trunkX = isMobile ? 24 : w * 0.5;
-            const topY = 34;
-            const collarY = h - 94;
-            const bottomY = h - 8;
-            // Tronc en double hélice binaire (0 & 1)
-            const trunkAmp = isMobile ? 10 : 21;
-            let stepCount = 0;
-            for (let y = topY; y <= collarY; y += 17) {
-                stepCount++;
-                const downRatio = (y - topY) / Math.max(1, collarY - topY);
-                const localAmp = trunkAmp * (0.85 + Math.pow(downRatio, 2.2) * 0.6);
-                const phase = y * 0.034 - t * 2.5;
-                const sinV = Math.sin(phase);
-                const cosV = Math.cos(phase);
-                const x1 = trunkX + sinV * localAmp;
-                const x2 = trunkX - sinV * localAmp;
-                if (stepCount % 2 === 0) {
-                    treeCtx.save();
-                    treeCtx.strokeStyle = `rgba(226, 232, 240, ${0.1 + Math.abs(cosV) * 0.12})`;
-                    treeCtx.lineWidth = 1;
-                    treeCtx.beginPath();
-                    treeCtx.moveTo(x1, y);
-                    treeCtx.lineTo(x2, y);
-                    treeCtx.stroke();
-                    treeCtx.restore();
-                }
-                const bitA = (stepCount % 2 === 0) ? '1' : '0';
-                const bitB = (stepCount % 2 === 0) ? '0' : '1';
-                drawBit(treeCtx, bitA, x1, y, Math.round(10 + (cosV + 1) * 1.6), 0.36 + (cosV + 1) * 0.32, cosV > 0.25);
-                drawBit(treeCtx, bitB, x2, y, Math.round(10 + (-cosV + 1) * 1.6), 0.36 + (-cosV + 1) * 0.32, -cosV > 0.25);
-            }
-            // Racines binaires ramifiées en bas
-            const spread = isMobile ? 92 : Math.min(250, w * 0.24);
-            const roots = [
-                { endX: trunkX - spread, endY: bottomY - 8, cpX: trunkX - spread * 0.45, cpY: collarY + 18, amp: 7, count: 15, seed: 1.1 },
-                { endX: trunkX - spread * 0.55, endY: bottomY, cpX: trunkX - spread * 0.22, cpY: collarY + 34, amp: 5, count: 12, seed: 2.3 },
-                { endX: trunkX + spread * 0.55, endY: bottomY, cpX: trunkX + spread * 0.22, cpY: collarY + 34, amp: 5, count: 12, seed: 3.7 },
-                { endX: trunkX + spread, endY: bottomY - 8, cpX: trunkX + spread * 0.45, cpY: collarY + 18, amp: 7, count: 15, seed: 4.9 },
-                { endX: trunkX, endY: bottomY + 2, cpX: trunkX + 5, cpY: collarY + 42, amp: 4, count: 10, seed: 6.1 }
-            ];
-            roots.forEach(r => {
-                drawBinaryCurve(
-                    treeCtx,
-                    { x: trunkX, y: collarY - 4 },
-                    { x: r.cpX, y: r.cpY },
-                    { x: r.endX, y: r.endY },
-                    r.count,
-                    t * 0.85,
-                    r.amp,
-                    9,
-                    9,
-                    r.seed
-                );
-            });
-            // Branches reliant le tronc aux cartes projets
-            const wrapperRect = treeWrapper.getBoundingClientRect();
-            const cards = document.querySelectorAll('.project-leaf-card');
-            cards.forEach((card, idx) => {
-                if (card.classList.contains('card-expanded-full')) return;
-                const cRect = card.getBoundingClientRect();
-                const side = card.getAttribute('data-leaf-side');
-                const leafY = (cRect.top - wrapperRect.top) + Math.min(86, cRect.height * 0.32);
-                const startX = trunkX;
-                const startY = Math.min(collarY - 24, leafY + 50);
-                const endX = isMobile
-                    ? (cRect.left - wrapperRect.left) + 8
-                    : (side === 'left' ? (cRect.right - wrapperRect.left) : (cRect.left - wrapperRect.left));
-                const endY = leafY;
-                const cpX = (startX + endX) * 0.5;
-                const cpY = endY - 16;
-                drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 15, t, 6, 11, 10, idx * 1.7);
-                drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 15, t, -6, 11, 10, idx * 1.7 + Math.PI);
-            });
-            requestAnimationFrame(renderBinaryTree);
-        }
-        requestAnimationFrame(renderBinaryTree);
-        /* 3. Animation de poussière argentée qui se dissipe au clic sur "← Retour" */
-        const dustCanvas = document.getElementById('dust-dissipation-canvas');
-        const dustCtx = dustCanvas.getContext('2d');
-        let dustParticles = [];
-        function resizeDustCanvas() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            dustCanvas.width = window.innerWidth * dpr;
-            dustCanvas.height = window.innerHeight * dpr;
-            dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        window.addEventListener('resize', resizeDustCanvas);
-        resizeDustCanvas();
-        function emitSilverDust(element) {
-            const rect = element.getBoundingClientRect();
-            for (let i = 0; i < 170; i++) {
-                dustParticles.push({
-                    x: rect.left + Math.random() * rect.width,
-                    y: rect.top + Math.random() * rect.height,
-                    vx: (Math.random() - 0.5) * 3.4,
-                    vy: -0.6 - Math.random() * 2.8,
-                    size: 1 + Math.random() * 2.4,
-                    alpha: 0.8 + Math.random() * 0.2,
-                    decay: 0.014 + Math.random() * 0.015,
-                    bright: i % 3 === 0
-                });
-            }
-        }
-        function animateDust() {
-            dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-            for (let i = dustParticles.length - 1; i >= 0; i--) {
-                const p = dustParticles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vx *= 0.98;
-                p.alpha -= p.decay;
-                if (p.alpha <= 0) {
-                    dustParticles.splice(i, 1);
-                    continue;
-                }
-                dustCtx.save();
-                dustCtx.globalAlpha = Math.max(0, p.alpha);
-                dustCtx.fillStyle = p.bright ? '#FFFFFF' : '#CBD5E1';
-                dustCtx.beginPath();
-                dustCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                dustCtx.fill();
-                dustCtx.restore();
-            }
-            requestAnimationFrame(animateDust);
-        }
-        requestAnimationFrame(animateDust);
-        /* 4. Photo du Hero (import local sans filtre) */
-        function handleHeroPortraitUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                document.getElementById('hero-portrait-img').src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-        /* 5. Ouverture / fermeture sur place des cartes Projets */
-        function expandProjectCard(index) {
-            const card = document.getElementById(`project-card-${index}`);
-            if (!card || card.classList.contains('card-expanded-full')) return;
-            document.querySelectorAll('.project-leaf-card').forEach((other, idx) => {
-                if (idx !== index && other.classList.contains('card-expanded-full')) {
-                    other.classList.remove('card-expanded-full', '!md:mt-0');
-                    other.querySelector('.project-expanded-content').classList.add('hidden');
-                    other.querySelector('.project-footer').classList.remove('hidden');
-                }
-            });
-            card.classList.add('card-expanded-full', '!md:mt-0');
-            card.querySelector('.project-expanded-content').classList.remove('hidden');
-            card.querySelector('.project-footer').classList.add('hidden');
-            setTimeout(() => {
-                resizeTreeCanvas();
-                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 60);
-        }
-        function collapseProjectCard(event, index) {
-            if (event) event.stopPropagation();
-            const card = document.getElementById(`project-card-${index}`);
-            if (!card) return;
-            emitSilverDust(card);
-            card.classList.remove('card-expanded-full', '!md:mt-0');
-            card.querySelector('.project-expanded-content').classList.add('hidden');
-            card.querySelector('.project-footer').classList.remove('hidden');
-            setTimeout(resizeTreeCanvas, 70);
-        }
-        /* 6. Ouverture / fermeture + photo + texte éditable pour "Au-delà du code" */
-        function expandBeyondCard(index) {
-            const card = document.getElementById(`beyond-card-${index}`);
-            if (!card || card.classList.contains('card-expanded-full')) return;
-            document.querySelectorAll('.beyond-mirror-card').forEach((other, idx) => {
-                if (idx !== index && other.classList.contains('card-expanded-full')) {
-                    other.classList.remove('card-expanded-full');
-                    other.querySelector('.beyond-expanded-content').classList.add('hidden');
-                }
-            });
-            card.classList.add('card-expanded-full');
-            card.querySelector('.beyond-expanded-content').classList.remove('hidden');
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-        function collapseBeyondCard(event, index) {
-            if (event) event.stopPropagation();
-            const card = document.getElementById(`beyond-card-${index}`);
-            if (!card) return;
-            emitSilverDust(card);
-            card.classList.remove('card-expanded-full');
-            card.querySelector('.beyond-expanded-content').classList.add('hidden');
-        }
-        function handleBeyondTextChange(index) {
-            const editor = document.getElementById(`beyond-editor-${index}`);
-            const preview = document.getElementById(`beyond-preview-${index}`);
-            const status = document.getElementById(`beyond-status-${index}`);
-            if (!editor || !preview) return;
-            preview.textContent = editor.value;
-            try {
-                localStorage.setItem(`phi_beyond_text_${index}`, editor.value);
-                if (status) status.textContent = 'Enregistré localement';
-            } catch (e) {
-                if (status) status.textContent = 'Modifié en session';
-            }
-        }
-        function handleBeyondPhotoUpload(event, index) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const dataUrl = e.target.result;
-                applyBeyondPhoto(index, dataUrl);
-                try {
-                    localStorage.setItem(`phi_beyond_img_${index}`, dataUrl);
-                } catch (err) {
-                    // Ignorer si quota dépassé pour une image volumineuse
-                }
-            };
-            reader.readAsDataURL(file);
-        }
-        function applyBeyondPhoto(index, src) {
-            const img = document.getElementById(`beyond-img-${index}`);
-            const placeholder = document.getElementById(`beyond-img-placeholder-${index}`);
-            if (!img || !src) return;
-            img.src = src;
-            img.classList.remove('hidden');
-            if (placeholder) placeholder.classList.add('hidden');
-        }
-        // Restauration des notes et photos enregistrées localement
-        for (let i = 0; i < 4; i++) {
-            try {
-                const savedText = localStorage.getItem(`phi_beyond_text_${i}`);
-                if (savedText !== null) {
-                    const editor = document.getElementById(`beyond-editor-${i}`);
-                    const preview = document.getElementById(`beyond-preview-${i}`);
-                    if (editor) editor.value = savedText;
-                    if (preview) preview.textContent = savedText;
-                }
-                const savedImg = localStorage.getItem(`phi_beyond_img_${i}`);
-                if (savedImg) {
-                    applyBeyondPhoto(i, savedImg);
-                }
-            } catch (err) {
-                // Accès stockage indisponible
-            }
-        }
-        /* 7. Ouverture / fermeture sur place des cartes Blog */
-        function expandBlogCard(index) {
-            const card = document.getElementById(`blog-card-${index}`);
-            if (!card || card.classList.contains('card-expanded-full')) return;
-            document.querySelectorAll('.blog-mirror-card').forEach((other, idx) => {
-                if (idx !== index && other.classList.contains('card-expanded-full')) {
-                    other.classList.remove('card-expanded-full');
-                    other.querySelector('.blog-full-content').classList.add('hidden');
-                    other.querySelector('.blog-footer').classList.remove('hidden');
-                }
-            });
-            card.classList.add('card-expanded-full');
-            card.querySelector('.blog-full-content').classList.remove('hidden');
-            card.querySelector('.blog-footer').classList.add('hidden');
-        }
-        function collapseBlogCard(event, index) {
-            if (event) event.stopPropagation();
-            const card = document.getElementById(`blog-card-${index}`);
-            if (!card) return;
-            emitSilverDust(card);
-            card.classList.remove('card-expanded-full');
-            card.querySelector('.blog-full-content').classList.add('hidden');
-            card.querySelector('.blog-footer').classList.remove('hidden');
-        }
-    </script>
+      }
+      treeCtx.clearRect(0, 0, w, h);
+      const t = timeMs * 0.001;
+      const isMobile = w < 768;
+      const trunkX = isMobile ? 20 : w * 0.5;
+      const topY = 24;
+      const collarY = h - 78;
+      const bottomY = h - 8;
+      const trunkAmp = isMobile ? 9 : 19;
 
+      let stepCount = 0;
+      for (let y = topY; y <= collarY; y += 17) {
+        stepCount++;
+        const downRatio = (y - topY) / Math.max(1, collarY - topY);
+        const localAmp = trunkAmp * (0.85 + Math.pow(downRatio, 2.2) * 0.6);
+        const phase = y * 0.034 - t * 2.5;
+        const sinV = Math.sin(phase);
+        const cosV = Math.cos(phase);
+        const x1 = trunkX + sinV * localAmp;
+        const x2 = trunkX - sinV * localAmp;
+        const bitA = (stepCount % 2 === 0) ? '1' : '0';
+        const bitB = (stepCount % 2 === 0) ? '0' : '1';
+        drawBit(treeCtx, bitA, x1, y, Math.round(10 + (cosV + 1) * 1.5), 0.36 + (cosV + 1) * 0.32, cosV > 0.25);
+        drawBit(treeCtx, bitB, x2, y, Math.round(10 + (-cosV + 1) * 1.5), 0.36 + (-cosV + 1) * 0.32, -cosV > 0.25);
+      }
 
-</body></html>
+      const spread = isMobile ? 76 : Math.min(230, w * 0.22);
+      const roots = [
+        { endX: trunkX - spread, endY: bottomY - 6, cpX: trunkX - spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 1.1 },
+        { endX: trunkX + spread, endY: bottomY - 6, cpX: trunkX + spread * 0.45, cpY: collarY + 16, amp: 6, count: 14, seed: 4.9 },
+        { endX: trunkX, endY: bottomY + 2, cpX: trunkX + 4, cpY: collarY + 34, amp: 4, count: 10, seed: 6.1 }
+      ];
+      roots.forEach(r => {
+        drawBinaryCurve(
+          treeCtx,
+          { x: trunkX, y: collarY - 4 },
+          { x: r.cpX, y: r.cpY },
+          { x: r.endX, y: r.endY },
+          r.count, t * 0.85, r.amp, 9, 9, r.seed
+        );
+      });
+
+      const wrapperRect = treeWrapper.getBoundingClientRect();
+      const cards = document.querySelectorAll('.project-leaf-card');
+      cards.forEach((card, idx) => {
+        if (card.classList.contains('card-expanded-full')) return;
+        const cRect = card.getBoundingClientRect();
+        const cardCenterX = (cRect.left - wrapperRect.left) + cRect.width * 0.5;
+        const isLeftOfTrunk = !isMobile && cardCenterX < trunkX;
+        const leafY = (cRect.top - wrapperRect.top) + Math.min(72, cRect.height * 0.3);
+        const startX = trunkX;
+        const startY = Math.min(collarY - 20, leafY + 42);
+        const endX = isMobile
+          ? (cRect.left - wrapperRect.left) + 6
+          : (isLeftOfTrunk ? (cRect.right - wrapperRect.left) : (cRect.left - wrapperRect.left));
+        const endY = leafY;
+        const cpX = (startX + endX) * 0.5;
+        const cpY = endY - 14;
+        drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, 5, 11, 10, idx * 1.7);
+        drawBinaryCurve(treeCtx, { x: startX, y: startY }, { x: cpX, y: cpY }, { x: endX, y: endY }, 14, t, -5, 11, 10, idx * 1.7 + Math.PI);
+      });
+
+      requestAnimationFrame(renderBinaryTree);
+    }
+    requestAnimationFrame(renderBinaryTree);
+
+    const dustCanvas = document.getElementById('dust-dissipation-canvas');
+    const dustCtx = dustCanvas ? dustCanvas.getContext('2d') : null;
+    let dustParticles = [];
+
+    function resizeDustCanvas() {
+      if (!dustCanvas || !dustCtx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dustCanvas.width = window.innerWidth * dpr;
+      dustCanvas.height = window.innerHeight * dpr;
+      dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeDustCanvas);
+    resizeDustCanvas();
+
+    function emitSilverDust(element) {
+      if (!element) return;
+      const rect = element.getBoundingClientRect();
+      for (let i = 0; i < 150; i++) {
+        dustParticles.push({
+          x: rect.left + Math.random() * rect.width,
+          y: rect.top + Math.random() * rect.height,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: -0.6 - Math.random() * 2.6,
+          size: 1 + Math.random() * 2.2,
+          alpha: 0.8 + Math.random() * 0.2,
+          decay: 0.015 + Math.random() * 0.015,
+          bright: i % 3 === 0
+        });
+      }
+    }
+
+    function animateDust() {
+      if (dustCtx) {
+        dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = dustParticles.length - 1; i >= 0; i--) {
+          const p = dustParticles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.98;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            dustParticles.splice(i, 1);
+            continue;
+          }
+          dustCtx.save();
+          dustCtx.globalAlpha = Math.max(0, p.alpha);
+          dustCtx.fillStyle = p.bright ? '#FFFFFF' : '#CBD5E1';
+          dustCtx.beginPath();
+          dustCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          dustCtx.fill();
+          dustCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateDust);
+    }
+    requestAnimationFrame(animateDust);
+
+    function expandProjectCard(index) {
+      const card = document.getElementById(\`project-card-\${index}\`);
+      if (!card) return;
+      const isExpanded = card.classList.contains('card-expanded-full');
+      document.querySelectorAll('.project-leaf-card').forEach((other) => {
+        other.classList.remove('card-expanded-full', '!md:mt-0');
+        const exp = other.querySelector('.project-expanded-content');
+        const foot = other.querySelector('.project-footer');
+        const sum = other.querySelector('.project-summary');
+        if (exp) exp.classList.add('hidden');
+        if (foot) foot.classList.remove('hidden');
+        if (sum) sum.classList.remove('hidden');
+      });
+      if (!isExpanded) {
+        card.classList.add('card-expanded-full', '!md:mt-0');
+        const exp = card.querySelector('.project-expanded-content');
+        const foot = card.querySelector('.project-footer');
+        const sum = card.querySelector('.project-summary');
+        if (exp) exp.classList.remove('hidden');
+        if (foot) foot.classList.add('hidden');
+        if (sum) sum.classList.add('hidden');
+      }
+      setTimeout(resizeTreeCanvas, 60);
+    }
+
+    function collapseProjectCard(event, index) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(\`project-card-\${index}\`);
+      if (!card) return;
+      emitSilverDust(card);
+      card.classList.remove('card-expanded-full', '!md:mt-0');
+      const exp = card.querySelector('.project-expanded-content');
+      const foot = card.querySelector('.project-footer');
+      const sum = card.querySelector('.project-summary');
+      if (exp) exp.classList.add('hidden');
+      if (foot) foot.classList.remove('hidden');
+      if (sum) sum.classList.remove('hidden');
+      setTimeout(resizeTreeCanvas, 60);
+    }
+
+    function expandBlogCard(index) {
+      const card = document.getElementById(\`blog-card-\${index}\`);
+      if (!card) return;
+      const isExpanded = card.classList.contains('card-expanded-full');
+      document.querySelectorAll('.blog-mirror-card').forEach((other) => {
+        other.classList.remove('card-expanded-full');
+        const full = other.querySelector('.blog-full-content');
+        const foot = other.querySelector('.blog-footer');
+        const exc = other.querySelector('.blog-excerpt');
+        if (full) full.classList.add('hidden');
+        if (foot) foot.classList.remove('hidden');
+        if (exc) exc.classList.remove('hidden');
+      });
+      if (!isExpanded) {
+        card.classList.add('card-expanded-full');
+        const full = card.querySelector('.blog-full-content');
+        const foot = card.querySelector('.blog-footer');
+        const exc = card.querySelector('.blog-excerpt');
+        if (full) full.classList.remove('hidden');
+        if (foot) foot.classList.add('hidden');
+        if (exc) exc.classList.add('hidden');
+      }
+    }
+
+    function collapseBlogCard(event, index) {
+      if (event) event.stopPropagation();
+      const card = document.getElementById(\`blog-card-\${index}\`);
+      if (!card) return;
+      emitSilverDust(card);
+      card.classList.remove('card-expanded-full');
+      const full = card.querySelector('.blog-full-content');
+      const foot = card.querySelector('.blog-footer');
+      const exc = card.querySelector('.blog-excerpt');
+      if (full) full.classList.add('hidden');
+      if (foot) foot.classList.remove('hidden');
+      if (exc) exc.classList.remove('hidden');
+    }
+
+    navigator.sendBeacon(
+      'https://ivoire.pro/api/v1/site/events?pk=ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL',
+      new Blob([JSON.stringify({ type: 'view' })], { type: 'application/json' })
+    );
+
+    document.getElementById('ivoire-contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const fb = document.getElementById('form-feedback');
+      fb.classList.remove('hidden');
+      fb.textContent = 'Envoi en cours...';
+      const res = await fetch('https://ivoire.pro/api/v1/site/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ivp_pk_wdV4tlrramIjMhdjKppA468swPVgn4x23shvW7pL'
+        },
+        body: JSON.stringify({
+          name: fd.get('name'),
+          phone: fd.get('phone'),
+          email: fd.get('email'),
+          message: fd.get('message')
+        })
+      });
+      if (res.ok) {
+        fb.textContent = 'Message envoyé avec succès !';
+        e.target.reset();
+      } else {
+        fb.textContent = 'Erreur lors de l’envoi. Cliquez sur WhatsApp pour un contact direct.';
+      }
+    });
+  <\/script>
+</body>
+</html>`;
+
+  document.open();
+  document.write(html);
+  document.close();
+})();
+</script>
+</body>
+</html>
